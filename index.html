@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARENAX — Turnir Boshqaruvi</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Barlow+Condensed:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#00f0ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARENAX">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --bg:#04060f;--bg2:#070b18;--bg3:#0b1020;
+  --panel:#0e1628;--panel2:#121d33;
+  --accent:#00f0ff;--accent2:#ff2d6b;--accent3:#7b2fff;
+  --gold:#ffc930;--green:#00e676;--orange:#ff7043;
+  --text:#dde8ff;--text2:#5a7090;
+  --border:rgba(0,240,255,0.12);
+  --glow:0 0 24px rgba(0,240,255,0.35);
+  --glow2:0 0 24px rgba(255,45,107,0.35);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at -10% 10%,rgba(123,47,255,.18) 0%,transparent 55%),radial-gradient(ellipse 60% 60% at 110% 90%,rgba(0,240,255,.1) 0%,transparent 55%),radial-gradient(ellipse 50% 40% at 50% 50%,rgba(255,45,107,.06) 0%,transparent 60%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);pointer-events:none;z-index:0;opacity:.4;}
+.app{position:relative;z-index:1;}
+
+/* HEADER */
+header{padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(4,6,15,.94);backdrop-filter:blur(24px);position:sticky;top:0;z-index:200;}
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--glow);position:relative;overflow:hidden;flex-shrink:0;}
+.logo-icon img{width:100%;height:100%;object-fit:cover;}
+.logo-icon-default{background:linear-gradient(135deg,var(--accent3),var(--accent));}
+.logo-icon::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.15));pointer-events:none;}
+.logo-text{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;letter-spacing:5px;background:linear-gradient(135deg,#fff 20%,var(--accent) 60%,var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:9px;letter-spacing:5px;color:var(--text2);font-family:'Rajdhani',sans-serif;-webkit-text-fill-color:var(--text2);display:block;margin-top:-3px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.3);border-radius:20px;padding:5px 12px;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:var(--green);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.4);}}
+
+/* NAV */
+nav{display:flex;gap:2px;padding:0 22px;background:rgba(7,11,24,.8);border-bottom:1px solid var(--border);overflow-x:auto;}
+.nav-btn{padding:13px 16px;border:none;border-bottom:3px solid transparent;background:transparent;color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.nav-btn:hover{color:var(--text);border-bottom-color:rgba(0,240,255,.3);}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+main{padding:24px 28px;max-width:1440px;margin:0 auto;}
+@media(max-width:640px){main{padding:14px;}header{padding:12px 14px;}nav{padding:0 10px;}}
+
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent3),var(--accent),transparent);}
+.card-title{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:9px;}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;}
+label{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--text2);}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:15px;transition:all .2s;outline:none;width:100%;}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,240,255,.08);}
+select option{background:var(--bg3);color:var(--text);}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* BUTTONS */
+.btn{padding:10px 24px;border-radius:8px;border:none;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent3),var(--accent));color:#000;box-shadow:0 4px 18px rgba(0,240,255,.25);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,240,255,.45);}
+.btn-danger{background:linear-gradient(135deg,#7f0000,var(--accent2));color:#fff;}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:var(--glow2);}
+.btn-outline{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+.btn-outline:hover{background:rgba(0,240,255,.08);box-shadow:var(--glow);}
+.btn-gold{background:linear-gradient(135deg,#c47800,var(--gold));color:#000;font-weight:700;}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,201,48,.45);}
+.btn-green{background:linear-gradient(135deg,#006040,var(--green));color:#000;}
+.btn-green:hover{transform:translateY(-2px);}
+.btn-purple{background:linear-gradient(135deg,#4a148c,var(--accent3));color:#fff;}
+.btn-purple:hover{transform:translateY(-2px);}
+.btn-sm{padding:7px 14px;font-size:11px;}
+.btn-xs{padding:4px 9px;font-size:10px;}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-family:'Orbitron',monospace;letter-spacing:1px;}
+.b-cyan{background:rgba(0,240,255,.12);color:var(--accent);border:1px solid rgba(0,240,255,.25);}
+.b-pink{background:rgba(255,45,107,.12);color:var(--accent2);border:1px solid rgba(255,45,107,.25);}
+.b-green{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25);}
+.b-gold{background:rgba(255,201,48,.12);color:var(--gold);border:1px solid rgba(255,201,48,.25);}
+.b-purple{background:rgba(123,47,255,.2);color:#b388ff;border:1px solid rgba(123,47,255,.35);}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px;}
+.stat-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;position:relative;overflow:hidden;}
+.stat-box::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.stat-val{font-family:'Orbitron',monospace;font-size:26px;font-weight:700;color:var(--accent);line-height:1;}
+.stat-lbl{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:2px;color:var(--text2);margin-top:4px;text-transform:uppercase;}
+
+/* TEAM AVATAR */
+.team-avatar{width:38px;height:38px;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;}
+.team-avatar img{width:100%;height:100%;object-fit:cover;}
+.team-avatar-default{background:linear-gradient(135deg,var(--accent3),var(--accent2));font-size:16px;font-weight:700;font-family:'Orbitron',monospace;color:#fff;letter-spacing:0;}
+
+/* TEAMS GRID */
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px;}
+.team-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 13px;display:flex;align-items:center;gap:10px;transition:all .2s;position:relative;overflow:hidden;}
+.team-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),var(--accent3));}
+.team-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.t-info{flex:1;min-width:0;}
+.t-seed{font-family:'Orbitron',monospace;font-size:9px;color:var(--text2);margin-bottom:2px;}
+.t-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.t-tag{font-size:9px;color:var(--accent);background:rgba(0,240,255,.1);padding:2px 6px;border-radius:4px;font-family:'Orbitron',monospace;}
+.t-del{background:none;border:none;color:var(--accent2);cursor:pointer;font-size:14px;opacity:.5;transition:.2s;flex-shrink:0;}
+.t-del:hover{opacity:1;}
+.t-logo-btn{background:none;border:1px dashed rgba(0,240,255,.2);border-radius:6px;color:var(--text2);cursor:pointer;font-size:11px;padding:2px 6px;font-family:'Rajdhani',sans-serif;transition:.2s;}
+.t-logo-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* IMAGE UPLOAD */
+.img-upload-wrap{position:relative;cursor:pointer;}
+.img-upload-wrap input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-preview{width:80px;height:80px;border-radius:12px;object-fit:cover;border:2px solid var(--border);}
+.img-placeholder{width:80px;height:80px;border-radius:12px;border:2px dashed rgba(0,240,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text2);font-size:11px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;gap:4px;background:var(--bg3);}
+
+/* BRACKET */
+.bracket{display:flex;gap:0;align-items:flex-start;min-width:max-content;padding:20px;}
+.round{display:flex;flex-direction:column;align-items:center;min-width:205px;}
+.round-title{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:12px;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:rgba(0,240,255,.05);}
+.matches-col{display:flex;flex-direction:column;justify-content:space-around;flex:1;width:100%;}
+.match-wrapper{display:flex;align-items:center;padding:7px 0;}
+.match{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:185px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.5);transition:all .2s;flex-shrink:0;}
+.match:hover{border-color:var(--accent);box-shadow:var(--glow);}
+.match-header{background:var(--bg3);padding:3px 10px;font-family:'Orbitron',monospace;font-size:9px;color:var(--text2);letter-spacing:1px;border-bottom:1px solid var(--border);}
+.match-team{display:flex;align-items:center;padding:8px 10px;cursor:pointer;transition:background .15s;border-bottom:1px solid rgba(255,255,255,.04);gap:7px;}
+.match-team:last-child{border-bottom:none;}
+.match-team:hover{background:rgba(0,240,255,.06);}
+.match-team.winner{background:rgba(0,230,118,.1);border-left:3px solid var(--green);}
+.match-team.loser{opacity:.4;}
+.match-team-av{width:22px;height:22px;border-radius:5px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.match-team-av img{width:100%;height:100%;object-fit:cover;}
+.match-team-name{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.match-score{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--gold);min-width:18px;text-align:center;}
+
+/* TABLES */
+.rr-table{width:100%;border-collapse:collapse;margin-top:10px;}
+.rr-table th{background:var(--bg3);padding:8px 11px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--accent);text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+.rr-table td{padding:8px 11px;border-bottom:1px solid var(--border);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;transition:background .15s;}
+.rr-table tr:hover td{background:rgba(0,240,255,.03);}
+.pos-cell{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--text2);text-align:center;width:34px;}
+.pos-1{color:var(--gold)!important;}.pos-2{color:#b0bec5!important;}.pos-3{color:#cd7f32!important;}
+.pts-cell{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--accent);}
+
+/* MATCH ROWS */
+.matches-list{display:flex;flex-direction:column;gap:7px;margin-top:12px;}
+.match-row{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;transition:all .2s;cursor:pointer;}
+.match-row:hover{border-color:var(--accent);background:rgba(0,240,255,.04);}
+.match-row.done{border-left:3px solid var(--green);}
+.match-row.pending{border-left:3px solid var(--border);}
+.mr-av{width:28px;height:28px;border-radius:6px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.mr-av img{width:100%;height:100%;object-fit:cover;}
+.mr-teams{flex:1;display:flex;align-items:center;gap:8px;}
+.mr-team{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;flex:1;}
+.mr-team.right{text-align:right;}
+.mr-vs{font-family:'Orbitron',monospace;font-size:12px;color:var(--text2);padding:4px 8px;background:var(--bg2);border-radius:6px;white-space:nowrap;letter-spacing:1px;}
+.mr-rd{font-size:10px;font-family:'Orbitron',monospace;color:var(--text2);letter-spacing:1px;width:50px;text-align:right;}
+
+/* GROUPS */
+.groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;}
+.group-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.group-header{padding:12px 15px;background:linear-gradient(90deg,rgba(123,47,255,.2),rgba(0,240,255,.08));border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.group-name{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--accent);}
+
+/* CHAMPION */
+.champion-box{background:linear-gradient(135deg,rgba(255,201,48,.1),rgba(255,112,0,.08),rgba(123,47,255,.08));border:2px solid rgba(255,201,48,.4);border-radius:16px;padding:32px;text-align:center;position:relative;overflow:hidden;}
+.champion-box::before{content:'👑';position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:42px;filter:drop-shadow(0 0 16px rgba(255,201,48,.8));}
+.champion-box::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,201,48,.06) 0%,transparent 70%);pointer-events:none;}
+.champ-title{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:5px;color:var(--gold);margin-top:20px;}
+.champ-name{font-family:'Orbitron',monospace;font-size:32px;font-weight:900;background:linear-gradient(135deg,var(--gold),#fff 50%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:goldGlow 2s infinite alternate;margin-top:5px;}
+@keyframes goldGlow{from{filter:drop-shadow(0 0 10px rgba(255,201,48,.5));}to{filter:drop-shadow(0 0 28px rgba(255,201,48,1));}}
+
+/* TOAST */
+#toast{position:fixed;bottom:26px;right:26px;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:12px 18px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:1px;color:var(--accent);box-shadow:var(--glow);z-index:999;transform:translateY(100px);opacity:0;transition:all .3s;max-width:300px;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(4,6,15,.9);display:flex;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(10px);animation:fadeUp .2s ease;}
+.modal-box{background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:28px;width:400px;max-width:96vw;position:relative;max-height:90vh;overflow-y:auto;}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:48px 20px;color:var(--text2);}
+.empty-icon{font-size:42px;margin-bottom:10px;}
+.empty-text{font-family:'Rajdhani',sans-serif;font-size:15px;letter-spacing:1px;}
+
+/* PROGRESS */
+.progress-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent));border-radius:2px;transition:width .5s ease;}
+.scroll-hint{font-size:11px;color:var(--text2);font-family:'Rajdhani',sans-serif;letter-spacing:1px;margin-bottom:8px;}
+
+/* HISTORY */
+.history-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:8px;cursor:pointer;transition:all .2s;}
+.history-item:hover{border-color:var(--accent);}
+.history-icon{font-size:28px;width:44px;text-align:center;}
+.history-info{flex:1;}
+.history-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;}
+.history-meta{font-size:12px;color:var(--text2);margin-top:2px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;}
+
+/* SCHEDULE */
+.schedule-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:7px;}
+.sch-time{font-family:'Orbitron',monospace;font-size:12px;color:var(--accent);width:52px;flex-shrink:0;}
+.sch-teams{flex:1;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;}
+.sch-badge{font-size:10px;font-family:'Orbitron',monospace;}
+
+/* LEAGUE PROMO */
+.league-promo{display:inline-flex;align-items:center;gap:5px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:4px;}
+.promo-up{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3);}
+.promo-safe{background:rgba(0,240,255,.08);color:var(--accent);border:1px solid var(--border);}
+
+/* SHARE MODAL */
+.share-url{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 13px;font-family:'Orbitron',monospace;font-size:11px;color:var(--text2);word-break:break-all;letter-spacing:1px;margin:10px 0;}
+
+@media(max-width:480px){.groups-grid{grid-template-columns:1fr;}.champ-name{font-size:24px;}.teams-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon logo-icon-default" id="headerLogoIcon">🎮</div>
+    <div>
+      <div class="logo-text">ARENAX</div>
+      <span class="logo-sub" id="headerLogoSub">TURNIR BOSHQARUVI · PRO</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline btn-sm" onclick="openShareModal()" id="shareBtn" style="display:none;">🔗 Ulashish</button>
+    <button class="btn btn-gold btn-sm" id="pwaInstallBtn" style="display:none;" onclick="installPWA()">📲 O'rnatish</button>
+    <div class="live-badge"><div class="live-dot"></div>JONLI</div>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showPage('home')">🏠 Bosh</button>
+  <button class="nav-btn" onclick="showPage('create')">⚙️ Yaratish</button>
+  <button class="nav-btn" onclick="showPage('teams')">👥 Jamoalar</button>
+  <button class="nav-btn" onclick="showPage('schedule')">📅 Jadval</button>
+  <button class="nav-btn" onclick="showPage('play')">🎯 O'yinlar</button>
+  <button class="nav-btn" onclick="showPage('bracket')">🏆 Bracket</button>
+  <button class="nav-btn" onclick="showPage('export')">📸 Eksport</button>
+  <button class="nav-btn" onclick="showPage('history')">📚 Tarix</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="sTeams">0</div><div class="stat-lbl">Jamoalar</div></div>
+    <div class="stat-box"><div class="stat-val" id="sMatches">0</div><div class="stat-lbl">O'yinlar</div></div>
+    <div class="stat-box"><div class="stat-val" id="sDone">0</div><div class="stat-lbl">Tugagan</div></div>
+    <div class="stat-box"><div class="stat-val" id="sRounds">0</div><div class="stat-lbl">Bosqichlar</div></div>
+  </div>
+  <div id="homeChamp" style="display:none;" class="card">
+    <div class="champion-box">
+      <div class="champ-title">🏆 CHEMPION 🏆</div>
+      <div class="champ-name" id="homeChampName">—</div>
+      <div id="homeChampGame" style="margin-top:6px;font-family:'Rajdhani',sans-serif;letter-spacing:3px;color:var(--text2);font-size:12px;"></div>
+    </div>
+  </div>
+  <div id="homeInfo" style="display:none;" class="card">
+    <div class="card-title">📋 Joriy Turnir</div>
+    <div id="homeInfoBody"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="showPage('play')">🎯 O'yinlar</button>
+      <button class="btn btn-outline btn-sm" onclick="showPage('bracket')">🏆 Bracket</button>
+      <button class="btn btn-purple btn-sm" onclick="openShareModal()">🔗 Ulashish</button>
+    </div>
+  </div>
+  <div id="homeEmpty" class="card">
+    <div class="empty-state">
+      <div class="empty-icon">🎮</div>
+      <div class="empty-text">Hech qanday turnir mavjud emas.<br>Yangi turnir yarating!</div>
+      <br><button class="btn btn-primary" onclick="showPage('create')">+ Turnir Yaratish</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE -->
+<div class="page" id="page-create">
+  <div class="card">
+    <div class="card-title">⚙️ Turnir Sozlamalari</div>
+    <!-- Logo upload -->
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;">
+      <div class="img-upload-wrap">
+        <div class="img-placeholder" id="tLogoPreviewWrap">
+          <div id="tLogoPreview" style="width:80px;height:80px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text2);font-size:11px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;gap:4px;">
+            <span style="font-size:22px;">🏆</span><span>LOGO</span>
+          </div>
+        </div>
+        <input type="file" accept="image/*" onchange="handleTournamentLogo(event)">
+      </div>
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;">Turnir Logosi</div>
+        <div style="font-size:12px;color:var(--text2);font-family:'Rajdhani',sans-serif;">Ixtiyoriy — PNG, JPG, SVG</div>
+        <button class="btn btn-xs btn-outline" style="margin-top:7px;" onclick="clearTurnirLogo()">✕ O'chirish</button>
+      </div>
+    </div>
+    <div class="fg-grid">
+      <div class="fg"><label>Turnir Nomi</label><input id="tName" placeholder="ARENA CUP"></div>
+      <div class="fg">
+        <label>O'yin Turi</label>
+        <select id="tGame">
+          <option value="FIFA">⚽ FIFA</option>
+          <option value="DLS">⚽ DLS</option>
+          <option value="CS">🔫 CS</option>
+          <option value="Valorant">🎯 Valorant</option>
+          <option value="PUBG">🔫 PUBG Mobile</option>
+          <option value="FreeFire">🔥 Free Fire</option>
+          <option value="Dota2">🧙 Dota 2</option>
+          <option value="ClashRoyale">👑 Clash Royale</option>
+          <option value="MobileLegends">⚔️ Mobile Legends</option>
+          <option value="eFootball">⚽ eFootball</option>
+          <option value="Other">🎮 Boshqa</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Format</label>
+        <select id="tFormat" onchange="onFormatChange()">
+          <option value="SE">🏆 Single Elimination</option>
+          <option value="RR">🔄 Round Robin</option>
+          <option value="GK">🗂️ Guruh + Knockout</option>
+          <option value="LS">📊 League Stage + Knockout</option>
+        </select>
+      </div>
+      <div class="fg"><label>Sana</label><input type="date" id="tDate"></div>
+      <div class="fg"><label>Joylashuv</label><input id="tLoc" placeholder="Online / Toshkent"></div>
+      <div class="fg"><label>Sovrin</label><input id="tPrize" placeholder="1,000,000 so'm"></div>
+    </div>
+    <!-- Format options -->
+    <div id="optRR" style="display:none;"><div class="divider"></div>
+      <div class="fg-grid"><div class="fg"><label>Round turi</label><select id="rrRounds"><option value="1">Single Round</option><option value="2">Double Round</option></select></div></div>
+    </div>
+    <div id="optGK" style="display:none;"><div class="divider"></div>
+      <div class="fg-grid">
+        <div class="fg"><label>Guruhlar soni</label><input type="number" id="gkGroups" value="4" min="2" max="8"></div>
+        <div class="fg"><label>Guruh ichidagi Round</label><select id="gkRounds"><option value="1">Single</option><option value="2">Double</option></select></div>
+        <div class="fg"><label>KO'ga chiquvchilar (har guruhdan)</label><select id="gkAdv"><option value="1">Top 1</option><option value="2">Top 2</option><option value="3">Top 3</option></select></div>
+      </div>
+    </div>
+    <div id="optLS" style="display:none;"><div class="divider"></div>
+      <div class="fg-grid">
+        <div class="fg"><label>Liga tur soni (14+ = 8 tur)</label><select id="lsRounds"><option value="auto">Avtomatik</option><option value="4">4 tur</option><option value="6">6 tur</option><option value="8">8 tur</option><option value="10">10 tur</option></select></div>
+        <div class="fg"><label>KO'ga chiquvchilar</label><select id="lsAdv"><option value="4">Top 4</option><option value="8">Top 8</option><option value="16">Top 16</option></select></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="createTournament()">⚡ Yaratish</button>
+      <button class="btn btn-danger" onclick="resetAll()">🗑 O'chirish</button>
+      <button class="btn btn-purple btn-sm" onclick="cloneTournament()" style="margin-left:4px;">📋 Nusxalash</button>
+    </div>
+  </div>
+  <div id="ctCard" style="display:none;" class="card"><div class="card-title">📌 Aktiv Turnir</div><div id="ctBody"></div></div>
+</div>
+
+<!-- TEAMS -->
+<div class="page" id="page-teams">
+  <div class="card">
+    <div class="card-title">➕ Jamoa Qo'shish</div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+      <div class="img-upload-wrap">
+        <div style="width:60px;height:60px;border-radius:10px;border:2px dashed rgba(0,240,255,.2);display:flex;align-items:center;justify-content:center;background:var(--bg3);position:relative;overflow:hidden;">
+          <div id="tmLogoPreviewContent" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;font-size:11px;color:var(--text2);font-family:'Rajdhani',sans-serif;gap:2px;">
+            <span style="font-size:18px;">📷</span>
+          </div>
+        </div>
+        <input type="file" accept="image/*" onchange="handleTeamLogoPreview(event)">
+      </div>
+      <div style="color:var(--text2);font-size:12px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;">Logo (ixtiyoriy)</div>
+    </div>
+    <div class="fg-grid">
+      <div class="fg"><label>Nomi</label><input id="tmName" placeholder="Natus Vincere"></div>
+      <div class="fg"><label>Teg</label><input id="tmTag" placeholder="NAVI" maxlength="5"></div>
+      <div class="fg"><label>Kapitan</label><input id="tmCap" placeholder="Kapitan"></div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="addTeam()">+ Qo'shish</button>
+      <button class="btn btn-outline" onclick="addDemo()">🎲 Demo Jamoalar</button>
+      <button class="btn btn-gold" id="startBtn" style="display:none;" onclick="initTournament()">🚀 Turnirni Boshlash</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;"><span>👥 Ro'yxat</span><span class="badge b-cyan" id="tmCount">0 ta</span></div>
+    <div class="teams-grid" id="tmList"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Hali jamoa yo'q</div></div></div>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="page" id="page-schedule">
+  <div id="scheduleContent">
+    <div class="card"><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Turnirni boshlang va jadval ko'rinadi</div></div></div>
+  </div>
+</div>
+
+<!-- PLAY -->
+<div class="page" id="page-play">
+  <div id="playContent"><div class="card"><div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">Avval turnirni boshlang</div></div></div></div>
+</div>
+
+<!-- BRACKET -->
+<div class="page" id="page-bracket">
+  <div id="bracketContent"><div class="card"><div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">Bracket mavjud emas</div></div></div></div>
+</div>
+
+<!-- EXPORT -->
+<div class="page" id="page-export">
+  <div class="card">
+    <div class="card-title">📸 Eksport — Kibersport Poster</div>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px;font-family:'Rajdhani',sans-serif;letter-spacing:.5px;">Har posterdagi 4 ta o'yin — qulay, ixcham, poster uslubida.</p>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="exportAll()">⬇️ Barcha Posterlarni Yuklab Olish</button>
+      <button class="btn btn-outline" onclick="exportFullView()">📐 To'liq Ko'rinish</button>
+    </div>
+  </div>
+  <div id="exportList"></div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="page-history">
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;">
+      <span>📚 Turnir Tarixi</span>
+      <button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑 Tozalash</button>
+    </div>
+    <div id="historyList"><div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">Hali yakunlangan turnir yo'q</div></div></div>
+  </div>
+</div>
+
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+// ================================================================ STATE
+let S = {
+  tournament: null, teams: [],
+  seBracket: [], rrMatches: [],
+  gkGroups: [], gkKOBracket: [], gkKOStarted: false,
+  lsMatches: [], lsKOBracket: [], lsKOStarted: false,
+  tournamentLogo: null, // base64
+  scheduleNotes: {},    // matchId -> {date, time, venue}
+};
+let history_list = [];
+let _tmLogoDataUrl = null; // temp for new team being added
+
+function load(){
+  try{ const d=localStorage.getItem('arenax3'); if(d) S=JSON.parse(d); }catch(e){}
+  try{ const h=localStorage.getItem('arenax3_hist'); if(h) history_list=JSON.parse(h); }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem('arenax3', JSON.stringify(S)); }catch(e){}
+}
+function saveHistory(){
+  try{ localStorage.setItem('arenax3_hist', JSON.stringify(history_list)); }catch(e){}
+}
+load();
+
+// ================================================================ GAME ICONS
+const GAME_ICONS = {
+  FIFA:'⚽', DLS:'⚽', CS:'🔫', Valorant:'🎯', PUBG:'🔫',
+  FreeFire:'🔥', Dota2:'🧙', ClashRoyale:'👑', MobileLegends:'⚔️',
+  eFootball:'⚽', Other:'🎮'
+};
+function gameIcon(g){ return GAME_ICONS[g]||'🎮'; }
+
+// Team avatar HTML — logo if available, else initials with colored bg
+function teamAvatarHtml(team, size=38, radius=8){
+  if(team&&team.logo){
+    return `<div style="width:${size}px;height:${size}px;border-radius:${radius}px;overflow:hidden;flex-shrink:0;">
+      <img src="${team.logo}" style="width:100%;height:100%;object-fit:cover;">
+    </div>`;
+  }
+  const letters=(team?team.tag||team.name.slice(0,2):'?').slice(0,2).toUpperCase();
+  const colors=['linear-gradient(135deg,#7b2fff,#00f0ff)','linear-gradient(135deg,#ff2d6b,#ff7043)',
+    'linear-gradient(135deg,#00796b,#00e676)','linear-gradient(135deg,#1565c0,#42a5f5)',
+    'linear-gradient(135deg,#6a1b9a,#ce93d8)','linear-gradient(135deg,#c47800,#ffc930)'];
+  const ci=team?(team.name.charCodeAt(0)||0)%colors.length:0;
+  return `<div style="width:${size}px;height:${size}px;border-radius:${radius}px;flex-shrink:0;background:${colors[ci]};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:${Math.round(size*0.38)}px;font-weight:700;color:#fff;">
+    ${letters}
+  </div>`;
+}
+
+// ================================================================ NAV
+const PAGES = ['home','create','teams','schedule','play','bracket','export','history'];
+function showPage(id){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('active', p===id);
+    document.querySelectorAll('.nav-btn')[PAGES.indexOf(p)]?.classList.toggle('active', p===id);
+  });
+  refresh(id);
+}
+function refresh(id){
+  updateStats(); updateHeaderLogo();
+  if(id==='home') renderHome();
+  else if(id==='create') renderCreate();
+  else if(id==='teams') renderTeams();
+  else if(id==='schedule') renderSchedule();
+  else if(id==='play') renderPlay();
+  else if(id==='bracket') renderBracketPage();
+  else if(id==='export') renderExport();
+  else if(id==='history') renderHistory();
+}
+
+// ================================================================ HEADER LOGO
+function updateHeaderLogo(){
+  const icon = document.getElementById('headerLogoIcon');
+  const sub = document.getElementById('headerLogoSub');
+  const shareBtn = document.getElementById('shareBtn');
+  if(S.tournament){
+    shareBtn.style.display='inline-flex';
+    sub.textContent = S.tournament.name.toUpperCase();
+    if(S.tournamentLogo){
+      icon.innerHTML = `<img src="${S.tournamentLogo}" style="width:100%;height:100%;object-fit:cover;">`;
+      icon.classList.remove('logo-icon-default');
+    } else {
+      icon.innerHTML = gameIcon(S.tournament.game);
+      icon.classList.add('logo-icon-default');
+    }
+  } else {
+    shareBtn.style.display='none';
+    icon.innerHTML='🎮';
+    icon.classList.add('logo-icon-default');
+    sub.textContent='TURNIR BOSHQARUVI · PRO';
+  }
+}
+
+// ================================================================ LOGO HANDLERS
+function handleTournamentLogo(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    S.tournamentLogo=ev.target.result;
+    const wrap=document.getElementById('tLogoPreview');
+    wrap.innerHTML=`<img src="${ev.target.result}" style="width:80px;height:80px;border-radius:12px;object-fit:cover;">`;
+    save(); updateHeaderLogo(); toast('Logo yuklandi!');
+  };
+  r.readAsDataURL(f);
+}
+function clearTurnirLogo(){
+  S.tournamentLogo=null;
+  document.getElementById('tLogoPreview').innerHTML=`<span style="font-size:22px;">🏆</span><span style="font-size:11px;color:var(--text2)">LOGO</span>`;
+  save(); updateHeaderLogo(); toast('Logo o\'chirildi');
+}
+
+function handleTeamLogoPreview(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    _tmLogoDataUrl=ev.target.result;
+    document.getElementById('tmLogoPreviewContent').innerHTML=`<img src="${ev.target.result}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;">`;
+  };
+  r.readAsDataURL(f);
+}
+
+function openTeamLogoEditor(teamId){
+  const input=document.createElement('input');
+  input.type='file'; input.accept='image/*';
+  input.onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      const team=S.teams.find(t=>t.id===teamId);
+      if(team){ team.logo=ev.target.result; save(); renderTeams(); toast('Logo yangilandi!'); }
+    };
+    r.readAsDataURL(f);
+  };
+  input.click();
+}
+
+// ================================================================ FORMAT
+function onFormatChange(){
+  const f=document.getElementById('tFormat').value;
+  ['RR','GK','LS'].forEach(x=>document.getElementById('opt'+x).style.display='none');
+  if(f!=='SE') document.getElementById('opt'+f).style.display='block';
+}
+onFormatChange();
+
+// ================================================================ CREATE TOURNAMENT
+function createTournament(){
+  const name=document.getElementById('tName').value.trim()||'ARENA CUP';
+  const f=document.getElementById('tFormat').value;
+  S.tournament={
+    name, game:document.getElementById('tGame').value,
+    format:f, date:document.getElementById('tDate').value,
+    location:document.getElementById('tLoc').value||'Online',
+    prize:document.getElementById('tPrize').value||'—',
+    rrRounds:parseInt(document.getElementById('rrRounds').value||1),
+    gkGroups:parseInt(document.getElementById('gkGroups').value||4),
+    gkRounds:parseInt(document.getElementById('gkRounds').value||1),
+    gkAdv:parseInt(document.getElementById('gkAdv').value||2),
+    lsRounds:document.getElementById('lsRounds').value,
+    lsAdv:parseInt(document.getElementById('lsAdv').value||8),
+    started:false, champion:null, createdAt:Date.now(),
+  };
+  S.teams=[]; S.seBracket=[]; S.rrMatches=[]; S.gkGroups=[]; S.gkKOBracket=[];
+  S.lsMatches=[]; S.lsKOBracket=[]; S.gkKOStarted=false; S.lsKOStarted=false;
+  S.scheduleNotes={};
+  save(); toast('Turnir yaratildi: '+name); renderCreate(); renderHome(); updateHeaderLogo(); updateStats();
+}
+function resetAll(){
+  if(!confirm('Hammasini o\'chirish?')) return;
+  // Save to history if there was a tournament
+  archiveCurrentTournament();
+  S={tournament:null,teams:[],seBracket:[],rrMatches:[],gkGroups:[],gkKOBracket:[],gkKOStarted:false,lsMatches:[],lsKOBracket:[],lsKOStarted:false,tournamentLogo:null,scheduleNotes:{}};
+  save(); toast('Tozalandi'); refresh('home');
+}
+function archiveCurrentTournament(){
+  if(!S.tournament) return;
+  history_list.unshift({
+    name:S.tournament.name, game:S.tournament.game, format:S.tournament.format,
+    date:S.tournament.date, teams:S.teams.length, champion:S.tournament.champion||'—',
+    archivedAt:new Date().toLocaleDateString('uz-UZ'), logo:S.tournamentLogo||null,
+  });
+  if(history_list.length>20) history_list=history_list.slice(0,20);
+  saveHistory();
+}
+
+function renderCreate(){
+  const el=document.getElementById('ctCard');
+  if(!S.tournament){el.style.display='none';return;}
+  el.style.display='block';
+  const t=S.tournament;
+  const fmtMap={SE:'Single Elimination',RR:'Round Robin',GK:'Guruh+Knockout',LS:'League+Knockout'};
+  document.getElementById('ctBody').innerHTML=`<div class="fg-grid">
+    ${ir('🎮 O\'YIN',gameIcon(t.game)+' '+t.game)}${ir('📋 NOMI',t.name)}
+    ${ir('⚙️ FORMAT',fmtMap[t.format]||t.format)}${ir('📅 SANA',t.date||'—')}
+    ${ir('📍 JOY',t.location)}${ir('💰 SOVRIN',t.prize)}
+  </div>`;
+}
+function ir(l,v){return `<div style="background:var(--bg3);border-radius:8px;padding:12px;"><div style="font-size:10px;letter-spacing:2px;color:var(--text2);font-family:'Rajdhani',sans-serif;margin-bottom:2px;">${l}</div><div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;">${v}</div></div>`;}
+
+// ================================================================ TEAMS
+const DEMO=[
+  {name:'Natus Vincere',tag:'NAVI',cap:'S1mple'},
+  {name:'FaZe Clan',tag:'FAZE',cap:'karrigan'},
+  {name:'Team Spirit',tag:'TSP',cap:'chopper'},
+  {name:'G2 Esports',tag:'G2',cap:'NiKo'},
+  {name:'Cloud9',tag:'C9',cap:'Hobbit'},
+  {name:'Virtus.pro',tag:'VP',cap:'Jame'},
+  {name:'ENCE',tag:'ENCE',cap:'Snappi'},
+  {name:'MOUZ',tag:'MOUZ',cap:'Dexter'},
+  {name:'Liquid',tag:'TL',cap:'EliGE'},
+  {name:'Heroic',tag:'HER',cap:'cadiaN'},
+  {name:'Astralis',tag:'AST',cap:'dupreeh'},
+  {name:'BIG',tag:'BIG',cap:'tabseN'},
+  {name:'FURIA',tag:'FUR',cap:'arT'},
+  {name:'NaVi Jr',tag:'NJR',cap:'npl'},
+  {name:'GamerLegion',tag:'GL',cap:'isak'},
+  {name:'paiN',tag:'PIN',cap:'biguzera'},
+];
+
+function addTeam(){
+  if(!S.tournament){toast('⚠️ Avval turnir yarating!');return;}
+  const name=document.getElementById('tmName').value.trim();
+  if(!name){toast('⚠️ Nomi kiriting');return;}
+  const tag=document.getElementById('tmTag').value.trim().toUpperCase()||name.slice(0,3).toUpperCase();
+  const cap=document.getElementById('tmCap').value.trim()||'—';
+  S.teams.push({id:Date.now()+Math.random(),name,tag,cap,logo:_tmLogoDataUrl||null});
+  _tmLogoDataUrl=null;
+  document.getElementById('tmName').value='';
+  document.getElementById('tmTag').value='';
+  document.getElementById('tmCap').value='';
+  document.getElementById('tmLogoPreviewContent').innerHTML=`<span style="font-size:18px;">📷</span>`;
+  save(); renderTeams(); toast('Qo\'shildi: '+name);
+}
+function addDemo(){
+  if(!S.tournament){toast('⚠️ Avval turnir yarating!');return;}
+  const avail=DEMO.filter(d=>!S.teams.find(t=>t.name===d.name));
+  const pick=avail.slice(0,Math.min(8,avail.length));
+  if(!pick.length){toast('Barcha demo qo\'shilgan');return;}
+  pick.forEach(d=>S.teams.push({id:Date.now()+Math.random(),...d,logo:null}));
+  save(); renderTeams(); toast(pick.length+' ta demo qo\'shildi');
+}
+function removeTeam(id){
+  S.teams=S.teams.filter(t=>t.id!==id);
+  S.seBracket=[];S.rrMatches=[];S.gkGroups=[];S.gkKOBracket=[];
+  S.lsMatches=[];S.lsKOBracket=[];
+  if(S.tournament) S.tournament.started=false;
+  save(); renderTeams();
+}
+function renderTeams(){
+  const list=document.getElementById('tmList');
+  const n=S.teams.length;
+  document.getElementById('tmCount').textContent=n+' ta';
+  if(!n){list.innerHTML=`<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Hali jamoa yo'q</div></div>`;document.getElementById('startBtn').style.display='none';return;}
+  list.innerHTML=S.teams.map((t,i)=>`
+    <div class="team-card">
+      ${teamAvatarHtml(t,38,8)}
+      <div class="t-info">
+        <div class="t-seed">#${i+1} · ${t.cap}</div>
+        <div class="t-name">${t.name}</div>
+        <div style="display:flex;gap:5px;align-items:center;margin-top:4px;">
+          <span class="t-tag">${t.tag}</span>
+          <button class="t-logo-btn" onclick="openTeamLogoEditor(${t.id})">📷</button>
+        </div>
+      </div>
+      <button class="t-del" onclick="removeTeam(${t.id})">✕</button>
+    </div>`).join('');
+  const btn=document.getElementById('startBtn');
+  if(n>=2){btn.style.display='inline-flex';btn.textContent=`🚀 ${n} jamoa bilan boshlash`;}
+  else btn.style.display='none';
+}
+
+// ================================================================ INIT
+function initTournament(){
+  if(!S.tournament||S.teams.length<2){toast('⚠️ Turnir yoki jamoalar yo\'q');return;}
+  const f=S.tournament.format;
+  if(f==='SE') initSE();
+  else if(f==='RR') initRR();
+  else if(f==='GK') initGK();
+  else if(f==='LS') initLS();
+  S.tournament.started=true;
+  save(); toast('Turnir boshlandi!'); showPage('play');
+}
+
+// ================================================================ SE
+function initSE(){
+  const n=nextPow2(S.teams.length);
+  let seeds=[...S.teams];
+  while(seeds.length<n) seeds.push(null);
+  seeds=shuffle(seeds);
+  const r0=[];
+  for(let i=0;i<seeds.length;i+=2) r0.push(mkM(0,r0.length,seeds[i],seeds[i+1]));
+  r0.forEach(m=>{if(!m.t1){m.winner=m.t2;m.s1=0;m.s2=1;}else if(!m.t2){m.winner=m.t1;m.s1=1;m.s2=0;}});
+  S.seBracket=[r0];buildSERounds();
+}
+function mkM(round,index,t1,t2){return{id:`r${round}m${index}`,round,index,t1,t2,s1:null,s2:null,winner:null};}
+function buildSERounds(){
+  let r=S.seBracket.length-1;
+  while(S.seBracket[r].length>1){
+    const prev=S.seBracket[r],next=[];
+    for(let i=0;i<prev.length;i+=2) next.push(mkM(r+1,next.length,prev[i].winner||null,prev[i+1]?(prev[i+1].winner||null):null));
+    S.seBracket.push(next);r++;
+  }
+}
+
+// ================================================================ RR
+function initRR(){S.rrMatches=genRRMatches(S.teams,S.tournament.rrRounds||1,'rr');}
+function genRRMatches(teams,rounds,prefix){
+  const matches=[];let id=0;
+  for(let rd=0;rd<rounds;rd++){
+    rrPairs(teams).forEach(([a,b])=>{matches.push({id:`${prefix}_${id++}`,t1:rd%2===0?a:b,t2:rd%2===0?b:a,s1:null,s2:null,winner:null,round:rd+1,label:`${rd+1}-Tur`});});
+  }return matches;
+}
+function rrPairs(teams){const p=[];for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++)p.push([teams[i],teams[j]]);return p;}
+function rrStandings(teams,matches){
+  const map={};
+  teams.forEach(t=>{map[t.id]={team:t,mp:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};});
+  matches.forEach(m=>{
+    if(m.s1===null||m.s2===null) return;
+    const a=map[m.t1?.id],b=map[m.t2?.id];if(!a||!b)return;
+    a.mp++;b.mp++;a.gf+=m.s1;a.ga+=m.s2;b.gf+=m.s2;b.ga+=m.s1;
+    if(m.s1>m.s2){a.w++;a.pts+=3;b.l++;}else if(m.s1<m.s2){b.w++;b.pts+=3;a.l++;}else{a.d++;b.d++;a.pts++;b.pts++;}
+  });
+  return Object.values(map).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+}
+
+// ================================================================ GK
+function initGK(){
+  const t=S.tournament;
+  const ng=Math.min(t.gkGroups,Math.floor(S.teams.length/2));
+  const teams=shuffle([...S.teams]);
+  const groups=[];
+  for(let g=0;g<ng;g++){
+    const gT=[];
+    for(let i=g;i<teams.length;i+=ng) gT.push(teams[i]);
+    groups.push({id:g,name:`Guruh ${String.fromCharCode(65+g)}`,teams:gT,matches:genRRMatches(gT,t.gkRounds||1,`g${g}`),standings:[]});
+  }
+  S.gkGroups=groups;S.gkKOBracket=[];S.gkKOStarted=false;
+}
+function gkCheckKO(){
+  if(!S.gkGroups.every(g=>g.matches.every(m=>m.winner!==null))) return false;
+  if(S.gkKOStarted) return true;
+  const adv=S.tournament.gkAdv||2;
+  const advancers=[];
+  S.gkGroups.forEach(g=>{rrStandings(g.teams,g.matches).slice(0,adv).forEach(r=>advancers.push(r.team));});
+  buildKOFromTeams(advancers,S.gkKOBracket,buildGKKORounds);
+  S.gkKOStarted=true;save();toast('🏆 Knockout boshlandi!');return true;
+}
+function buildGKKORounds(){
+  let r=S.gkKOBracket.length-1;
+  while(S.gkKOBracket[r].length>1){
+    const prev=S.gkKOBracket[r],next=[];
+    for(let i=0;i<prev.length;i+=2) next.push(mkM(r+1,next.length,prev[i].winner||null,prev[i+1]?(prev[i+1].winner||null):null));
+    S.gkKOBracket.push(next);r++;
+  }
+}
+
+// ================================================================ LS
+function initLS(){
+  const t=S.tournament,n=S.teams.length;
+  let rounds=t.lsRounds==='auto'?(n>=14?8:n>=10?6:4):parseInt(t.lsRounds)||8;
+  const allPairs=[];
+  const tms=shuffle([...S.teams]);
+  for(let i=0;i<tms.length;i++)for(let j=i+1;j<tms.length;j++) allPairs.push([tms[i],tms[j]]);
+  shuffle(allPairs);
+  const byRound=Array.from({length:rounds},()=>[]);
+  let id=0;
+  allPairs.forEach((pair,idx)=>{
+    byRound[idx%rounds].push({id:`ls_${id++}`,t1:pair[0],t2:pair[1],s1:null,s2:null,winner:null,round:idx%rounds+1,label:`${idx%rounds+1}-Tur`});
+  });
+  S.lsMatches=byRound.flat();S.lsKOBracket=[];S.lsKOStarted=false;
+}
+function lsCheckKO(){
+  if(!S.lsMatches.every(m=>m.winner!==null)) return false;
+  if(S.lsKOStarted) return true;
+  const adv=S.tournament.lsAdv||8;
+  const advancers=rrStandings(S.teams,S.lsMatches).slice(0,adv).map(r=>r.team);
+  buildKOFromTeams(advancers,S.lsKOBracket,buildLSKORounds);
+  S.lsKOStarted=true;save();toast('🏆 Knockout boshlandi!');return true;
+}
+function buildLSKORounds(){
+  let r=S.lsKOBracket.length-1;
+  while(S.lsKOBracket[r].length>1){
+    const prev=S.lsKOBracket[r],next=[];
+    for(let i=0;i<prev.length;i+=2) next.push(mkM(r+1,next.length,prev[i].winner||null,prev[i+1]?(prev[i+1].winner||null):null));
+    S.lsKOBracket.push(next);r++;
+  }
+}
+function buildKOFromTeams(advancers,targetBracket,buildFn){
+  const n=nextPow2(advancers.length);
+  let seeds=[...advancers];
+  while(seeds.length<n) seeds.push(null);
+  const r0=[];
+  for(let i=0;i<seeds.length;i+=2) r0.push(mkM(0,r0.length,seeds[i],seeds[i+1]));
+  r0.forEach(m=>{if(!m.t1){m.winner=m.t2;m.s1=0;m.s2=1;}else if(!m.t2){m.winner=m.t1;m.s1=1;m.s2=0;}});
+  targetBracket.push(r0);buildFn();
+}
+
+// ================================================================ SCHEDULE
+function renderSchedule(){
+  const el=document.getElementById('scheduleContent');
+  if(!S.tournament||!S.tournament.started){el.innerHTML=`<div class="card"><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Turnirni boshlang</div></div></div>`;return;}
+  const allMatches=getAllMatches();
+  if(!allMatches.length){el.innerHTML='<div class="card"><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">O\'yinlar yo\'q</div></div></div>';return;}
+  const byRound={};
+  allMatches.forEach(m=>{
+    const k=m.label||'O\'yin';
+    if(!byRound[k]) byRound[k]=[];
+    byRound[k].push(m);
+  });
+  let html='';
+  Object.entries(byRound).forEach(([rnd,matches])=>{
+    html+=`<div class="card"><div class="card-title">📅 ${rnd}</div>`;
+    matches.forEach(m=>{
+      if(!m.t1||!m.t2) return;
+      const note=S.scheduleNotes[m.id]||{};
+      const done=m.winner!==null;
+      html+=`<div class="schedule-item" style="${done?'border-left:3px solid var(--green)':'border-left:3px solid rgba(0,240,255,.2)'}">
+        <div class="sch-time">${note.time||'--:--'}</div>
+        <div style="display:flex;align-items:center;gap:7px;flex:1;">
+          ${teamAvatarHtml(m.t1,28,6)}
+          <div class="sch-teams">${m.t1.name} <span style="color:var(--text2);font-size:12px;">vs</span> ${m.t2.name}</div>
+          ${teamAvatarHtml(m.t2,28,6)}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${done?`<span class="badge b-green">✅ ${m.s1}:${m.s2}</span>`:'<span class="badge b-cyan">▶</span>'}
+          <button class="btn btn-xs btn-outline" onclick="editScheduleNote('${m.id}')">⏰</button>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+function getAllMatches(){
+  const f=S.tournament?.format;
+  if(f==='SE') return S.seBracket.flat().filter(m=>m.t1&&m.t2);
+  if(f==='RR') return S.rrMatches;
+  if(f==='GK') return [...S.gkGroups.flatMap(g=>g.matches), ...S.gkKOBracket.flat().filter(m=>m.t1&&m.t2)];
+  if(f==='LS') return [...S.lsMatches, ...S.lsKOBracket.flat().filter(m=>m.t1&&m.t2)];
+  return [];
+}
+
+function editScheduleNote(matchId){
+  const note=S.scheduleNotes[matchId]||{};
+  if(_modal) _modal.remove();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  ov.innerHTML=`<div class="modal-box">
+    <button onclick="this.closest('.modal-overlay').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">✕</button>
+    <div style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:18px;">JADVAL BELGILASH</div>
+    <div class="fg-grid">
+      <div class="fg"><label>Sana</label><input type="date" id="snDate" value="${note.date||''}"></div>
+      <div class="fg"><label>Vaqt</label><input type="time" id="snTime" value="${note.time||''}"></div>
+    </div>
+    <div class="fg" style="margin-top:10px;"><label>Maydon / Xona</label><input id="snVenue" value="${note.venue||''}" placeholder="Online / Arena Hall 1"></div>
+    <div class="divider"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveScheduleNote('${matchId}')">✅ Saqlash</button>
+  </div>`;
+  document.body.appendChild(ov);_modal=ov;
+  ov.addEventListener('click',e=>{if(e.target===ov) ov.remove();});
+}
+function saveScheduleNote(matchId){
+  S.scheduleNotes[matchId]={
+    date:document.getElementById('snDate').value,
+    time:document.getElementById('snTime').value,
+    venue:document.getElementById('snVenue').value,
+  };
+  if(_modal){_modal.remove();_modal=null;}
+  save(); renderSchedule(); toast('Jadval saqlandi!');
+}
+
+// ================================================================ PLAY
+function renderPlay(){
+  const el=document.getElementById('playContent');
+  if(!S.tournament?.started){el.innerHTML='<div class="card"><div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">Avval turnirni boshlang</div></div></div>';return;}
+  const f=S.tournament.format;
+  if(f==='SE') renderPlaySE(el);
+  else if(f==='RR') renderPlayRR(el);
+  else if(f==='GK') renderPlayGK(el);
+  else if(f==='LS') renderPlayLS(el);
+}
+
+function matchRowHtml(m, type, extraId=''){
+  const done=m.winner!==null&&m.winner.id!=='draw';
+  const draw=m.winner?.id==='draw';
+  return `<div class="match-row ${done||draw?'done':'pending'}" onclick="openScore('${type}','${m.id}')">
+    <div class="mr-teams">
+      <div style="display:flex;align-items:center;gap:7px;flex:1;">
+        ${m.t1?teamAvatarHtml(m.t1,28,6):''}
+        <div class="mr-team">${m.t1?m.t1.name:'BYE'}${done&&m.winner?.id===m.t1?.id?' <span style="color:var(--green)">✓</span>':''}</div>
+      </div>
+      <div class="mr-vs">${m.s1!==null?m.s1+(draw?':':' — ')+m.s2:'VS'}</div>
+      <div style="display:flex;align-items:center;gap:7px;flex:1;justify-content:flex-end;">
+        <div class="mr-team right">${done&&m.winner?.id===m.t2?.id?'<span style="color:var(--green)">✓</span> ':''} ${m.t2?m.t2.name:'BYE'}</div>
+        ${m.t2?teamAvatarHtml(m.t2,28,6):''}
+      </div>
+    </div>
+    <div class="mr-rd">${done||draw?'<span class="badge b-green">✅</span>':'<span class="badge b-cyan">▶</span>'}</div>
+  </div>`;
+}
+
+function renderPlaySE(el){
+  if(!S.seBracket.length){el.innerHTML='<div class="card"><div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">Bracket yo\'q</div></div></div>';return;}
+  const total=S.seBracket.length;
+  let html='';
+  S.seBracket.forEach((round,ri)=>{
+    const matches=round.filter(m=>m.t1&&m.t2);
+    html+=`<div class="card"><div class="card-title">${seRoundName(ri,total)}</div><div class="matches-list">`;
+    matches.forEach(m=>{html+=matchRowHtml(m,'SE');});
+    html+=`</div></div>`;
+  });
+  const fin=S.seBracket[total-1][0];
+  if(fin.winner){html+=champHtml(fin.winner.name);S.tournament.champion=fin.winner.name;save();}
+  el.innerHTML=html;addAutoBtn(el,'SE');
+}
+
+function renderPlayRR(el){
+  if(!S.rrMatches.length){el.innerHTML='<div class="card"><div class="empty-state">O\'yinlar yo\'q</div></div>';return;}
+  const st=rrStandings(S.teams,S.rrMatches);
+  const rounds={};S.rrMatches.forEach(m=>{if(!rounds[m.round])rounds[m.round]=[];rounds[m.round].push(m);});
+  let html=`<div class="card"><div class="card-title">📊 Jadval</div><div style="overflow-x:auto;">${rrTableHtml(st)}</div></div>`;
+  Object.entries(rounds).forEach(([rnd,matches])=>{
+    html+=`<div class="card"><div class="card-title">📅 ${rnd}-Tur</div><div class="matches-list">`;
+    matches.forEach(m=>{html+=matchRowHtml(m,'RR');});
+    html+=`</div></div>`;
+  });
+  el.innerHTML=html;addAutoBtn(el,'RR');
+}
+
+function renderPlayGK(el){
+  if(!S.gkGroups.length){el.innerHTML='<div class="card"><div class="empty-state">No groups</div></div>';return;}
+  const adv=S.tournament.gkAdv||2;
+  let html=`<div class="card"><div class="card-title">🗂️ Guruhlar</div><div class="groups-grid">`;
+  S.gkGroups.forEach(g=>{
+    const st=rrStandings(g.teams,g.matches);
+    html+=`<div class="group-card"><div class="group-header"><span class="group-name">${g.name}</span><span class="badge b-cyan">${g.teams.length} ta</span></div>
+      ${rrTableHtml(st,adv)}</div>`;
+  });
+  html+=`</div></div>`;
+  S.gkGroups.forEach(g=>{
+    const rounds={};g.matches.forEach(m=>{if(!rounds[m.round])rounds[m.round]=[];rounds[m.round].push(m);});
+    html+=`<div class="card"><div class="card-title">📋 ${g.name} O'yinlari</div><div class="matches-list">`;
+    Object.entries(rounds).forEach(([rnd,ms])=>{
+      html+=`<div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--text2);margin:8px 0 5px;">${rnd}-TUR</div>`;
+      ms.forEach(m=>{html+=matchRowHtml(m,'GK');});
+    });
+    html+=`</div></div>`;
+  });
+  if(S.gkKOStarted&&S.gkKOBracket.length){
+    html+=`<div class="card"><div class="card-title">🏆 Knockout</div>`;
+    html+=koBracketMatchList(S.gkKOBracket,'GKK');
+    const fin=S.gkKOBracket[S.gkKOBracket.length-1][0];
+    if(fin.winner){html+=champHtml(fin.winner.name);S.tournament.champion=fin.winner.name;save();}
+    html+=`</div>`;
+  } else {
+    const allDone=S.gkGroups.every(g=>g.matches.every(m=>m.winner));
+    if(!allDone){
+      const total=S.gkGroups.reduce((a,g)=>a+g.matches.length,0);
+      const done=S.gkGroups.reduce((a,g)=>a+g.matches.filter(m=>m.winner).length,0);
+      const pct=total?Math.round(done/total*100):0;
+      html+=`<div class="card" style="text-align:center;padding:28px;">
+        <div style="color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:1px;">Barcha guruh o'yinlari tugagach KO boshlanadi</div>
+        <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="margin-top:5px;font-family:'Orbitron',monospace;font-size:11px;color:var(--accent);">${done}/${total} — ${pct}%</div>
+      </div>`;
+    } else { gkCheckKO(); }
+  }
+  el.innerHTML=html;addAutoBtn(el,'GK');
+}
+
+function renderPlayLS(el){
+  if(!S.lsMatches.length){el.innerHTML='<div class="card"><div class="empty-state">O\'yinlar yo\'q</div></div>';return;}
+  const adv=S.tournament.lsAdv||8;
+  const st=rrStandings(S.teams,S.lsMatches);
+  const rounds={};S.lsMatches.forEach(m=>{if(!rounds[m.round])rounds[m.round]=[];rounds[m.round].push(m);});
+  const done=S.lsMatches.filter(m=>m.winner).length;
+  const total=S.lsMatches.length;
+  const pct=total?Math.round(done/total*100):0;
+  let html=`<div class="card"><div class="card-title">📊 Liga Jadvali</div><div style="overflow-x:auto;">${rrTableHtml(st,adv,true)}</div></div>`;
+  html+=`<div class="card"><div class="card-title">📈 Jarayon</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;"><span class="badge b-cyan">${Object.keys(rounds).length} tur</span><span class="badge b-green">${done} tugagan</span><span class="badge b-pink">${total-done} qoldi</span></div>
+    <div class="progress-bar" style="margin-top:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+  </div>`;
+  Object.entries(rounds).forEach(([rnd,ms])=>{
+    html+=`<div class="card"><div class="card-title">📅 ${rnd}-Tur</div><div class="matches-list">`;
+    ms.forEach(m=>{html+=matchRowHtml(m,'LS');});
+    html+=`</div></div>`;
+  });
+  if(S.lsKOStarted&&S.lsKOBracket.length){
+    html+=`<div class="card"><div class="card-title">🏆 Knockout</div>`;
+    html+=koBracketMatchList(S.lsKOBracket,'LSK');
+    const fin=S.lsKOBracket[S.lsKOBracket.length-1][0];
+    if(fin.winner){html+=champHtml(fin.winner.name);S.tournament.champion=fin.winner.name;save();}
+    html+=`</div>`;
+  } else { lsCheckKO(); }
+  el.innerHTML=html;addAutoBtn(el,'LS');
+}
+
+function koBracketMatchList(bracket,type){
+  const total=bracket.length;
+  let html='';
+  bracket.forEach((round,ri)=>{
+    const matches=round.filter(m=>m.t1&&m.t2);
+    if(!matches.length) return;
+    html+=`<div style="margin-top:14px;"><div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:var(--accent);margin-bottom:8px;">${seRoundName(ri,total)}</div><div class="matches-list">`;
+    matches.forEach(m=>{html+=matchRowHtml(m,type);});
+    html+=`</div></div>`;
+  });
+  return html;
+}
+
+function rrTableHtml(standings,advCount=0,showPromo=false){
+  return `<table class="rr-table"><thead><tr>
+    <th>#</th><th>Jamoa</th><th>O'IN</th><th>G</th><th>D</th><th>Y</th><th>+/-</th><th>BALL</th>${showPromo?'<th></th>':''}
+  </tr></thead><tbody>`+
+  standings.map((r,i)=>`<tr style="${advCount&&i<advCount?'background:rgba(0,230,118,.04)':''}">
+    <td class="pos-cell ${i<3?'pos-'+(i+1):''}">${i+1}</td>
+    <td><div style="display:flex;align-items:center;gap:8px;">${teamAvatarHtml(r.team,24,5)}<span style="font-family:'Rajdhani',sans-serif;font-weight:700;">${r.team.name}</span></div></td>
+    <td>${r.mp}</td><td style="color:var(--green)">${r.w}</td><td style="color:var(--gold)">${r.d}</td><td style="color:var(--accent2)">${r.l}</td>
+    <td>${r.gf-r.ga>=0?'+':''}${r.gf-r.ga}</td><td class="pts-cell">${r.pts}</td>
+    ${showPromo?`<td>${i<advCount?'<span class="league-promo promo-up">↑ KO</span>':'<span class="league-promo promo-safe">—</span>'}</td>`:''}
+  </tr>`).join('')+`</tbody></table>`;
+}
+function champHtml(name){return `<div class="champion-box" style="margin-top:16px;"><div class="champ-title">🏆 CHEMPION 🏆</div><div class="champ-name">${name}</div><div style="margin-top:5px;color:var(--text2);font-family:'Rajdhani',sans-serif;letter-spacing:3px;font-size:12px;">${S.tournament?.game||''}</div></div>`;}
+function addAutoBtn(el,type){const d=document.createElement('div');d.style.cssText='text-align:center;margin-top:8px;margin-bottom:18px;';d.innerHTML=`<button class="btn btn-green btn-sm" onclick="autoFill('${type}')">⚡ Demo natijalar</button>`;el.appendChild(d);}
+
+// ================================================================ SCORE MODAL
+let _modal=null;
+function openScore(type,matchId){
+  let match=findMatch(type,matchId);
+  if(!match||!match.t1||!match.t2) return;
+  if(_modal) _modal.remove();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  const isElim=(type==='SE'||type==='GKK'||type==='LSK');
+  const note=S.scheduleNotes[matchId]||{};
+  ov.innerHTML=`<div class="modal-box">
+    <button onclick="this.closest('.modal-overlay').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">✕</button>
+    <div style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:16px;">NATIJA KIRITISH</div>
+    ${note.time?`<div style="font-size:11px;color:var(--text2);font-family:'Rajdhani',sans-serif;letter-spacing:1px;margin-bottom:12px;">⏰ ${note.time}${note.venue?' · '+note.venue:''}</div>`:''}
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+      <div style="flex:1;text-align:center;">
+        ${teamAvatarHtml(match.t1,44,10)}
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;margin-top:6px;margin-bottom:8px;">${match.t1.name}</div>
+        <input type="number" id="ms1" min="0" max="99" value="${match.s1??''}" placeholder="0" style="width:72px;font-size:26px;text-align:center;font-family:'Orbitron',monospace;background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:8px;color:var(--gold);">
+      </div>
+      <div style="font-family:'Orbitron',monospace;font-size:16px;color:var(--text2);">VS</div>
+      <div style="flex:1;text-align:center;">
+        ${teamAvatarHtml(match.t2,44,10)}
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;margin-top:6px;margin-bottom:8px;">${match.t2.name}</div>
+        <input type="number" id="ms2" min="0" max="99" value="${match.s2??''}" placeholder="0" style="width:72px;font-size:26px;text-align:center;font-family:'Orbitron',monospace;background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:8px;color:var(--gold);">
+      </div>
+    </div>
+    ${isElim?'<div style="margin-bottom:12px;font-size:11px;color:var(--text2);font-family:\'Rajdhani\',sans-serif;text-align:center;letter-spacing:1px;">Elimination — durang ruxsat etilmaydi</div>':''}
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitScore('${type}','${matchId}')">✅ Saqlash</button>
+  </div>`;
+  document.body.appendChild(ov);_modal=ov;
+  ov.addEventListener('click',e=>{if(e.target===ov) ov.remove();});
+  setTimeout(()=>document.getElementById('ms1')?.focus(),80);
+}
+
+function findMatch(type,matchId){
+  if(type==='SE') return S.seBracket.flat().find(m=>m.id===matchId);
+  if(type==='RR') return S.rrMatches.find(m=>m.id===matchId);
+  if(type==='GK'){for(const g of S.gkGroups){const m=g.matches.find(m=>m.id===matchId);if(m)return m;}return null;}
+  if(type==='GKK') return S.gkKOBracket.flat().find(m=>m.id===matchId);
+  if(type==='LS') return S.lsMatches.find(m=>m.id===matchId);
+  if(type==='LSK') return S.lsKOBracket.flat().find(m=>m.id===matchId);
+  return null;
+}
+
+function submitScore(type,matchId){
+  const s1=parseInt(document.getElementById('ms1').value);
+  const s2=parseInt(document.getElementById('ms2').value);
+  if(isNaN(s1)||isNaN(s2)){toast('⚠️ Natijalarni kiriting');return;}
+  const isElim=(type==='SE'||type==='GKK'||type==='LSK');
+  if(isElim&&s1===s2){toast('⚠️ Elimination — durang bo\'lmaydi');return;}
+  const match=findMatch(type,matchId);
+  if(!match) return;
+  match.s1=s1;match.s2=s2;
+  if(s1>s2) match.winner=match.t1;
+  else if(s2>s1) match.winner=match.t2;
+  else match.winner={id:'draw',name:'Durang'};
+  if(type==='SE') seAdv(match);
+  if(type==='GKK') koAdv(S.gkKOBracket,match);
+  if(type==='LSK') koAdv(S.lsKOBracket,match);
+  if(_modal){_modal.remove();_modal=null;}
+  save();
+  const wname=s1!==s2?(s1>s2?match.t1.name:match.t2.name):'Durang';
+  toast(`✅ ${wname} — ${s1}:${s2}`);
+  renderPlay();updateStats();
+}
+function seAdv(match){
+  const ni=match.round+1;
+  if(ni>=S.seBracket.length) return;
+  const nm=S.seBracket[ni][Math.floor(match.index/2)];
+  if(!nm) return;
+  nm[match.index%2===0?'t1':'t2']=match.winner;
+  nm.s1=null;nm.s2=null;nm.winner=null;
+  clearSEDown(ni,Math.floor(match.index/2));
+}
+function clearSEDown(ri,mi){
+  const ni=ri+1;if(ni>=S.seBracket.length)return;
+  const nmi=Math.floor(mi/2);const nm=S.seBracket[ni][nmi];if(!nm)return;
+  nm[mi%2===0?'t1':'t2']=null;nm.s1=null;nm.s2=null;nm.winner=null;clearSEDown(ni,nmi);
+}
+function koAdv(bracket,match){
+  const ni=match.round+1;if(ni>=bracket.length)return;
+  const nm=bracket[ni][Math.floor(match.index/2)];if(!nm)return;
+  nm[match.index%2===0?'t1':'t2']=match.winner;nm.s1=null;nm.s2=null;nm.winner=null;
+}
+
+// ================================================================ AUTO FILL
+function autoFill(type){
+  if(type==='SE'){S.seBracket.forEach(round=>round.forEach(m=>{if(m.t1&&m.t2&&!m.winner){m.s1=rnd(0,3);m.s2=rnd(0,3);if(m.s1===m.s2)m.s1++;m.winner=m.s1>m.s2?m.t1:m.t2;seAdv(m);}}))}
+  else if(type==='RR'){S.rrMatches.forEach(m=>{if(!m.winner){m.s1=rnd(0,4);m.s2=rnd(0,4);m.winner=m.s1>m.s2?m.t1:m.s1<m.s2?m.t2:{id:'draw',name:'Durang'};}});}
+  else if(type==='GK'){
+    S.gkGroups.forEach(g=>g.matches.forEach(m=>{if(!m.winner){m.s1=rnd(0,4);m.s2=rnd(0,4);m.winner=m.s1>m.s2?m.t1:m.s1<m.s2?m.t2:{id:'draw',name:'Durang'};}}));
+    gkCheckKO();
+    if(S.gkKOStarted)S.gkKOBracket.forEach(round=>round.forEach(m=>{if(m.t1&&m.t2&&!m.winner){m.s1=rnd(0,3);m.s2=rnd(0,3);if(m.s1===m.s2)m.s1++;m.winner=m.s1>m.s2?m.t1:m.t2;koAdv(S.gkKOBracket,m);}}));
+  }
+  else if(type==='LS'){
+    S.lsMatches.forEach(m=>{if(!m.winner){m.s1=rnd(0,4);m.s2=rnd(0,4);m.winner=m.s1>m.s2?m.t1:m.s1<m.s2?m.t2:{id:'draw',name:'Durang'};}});
+    lsCheckKO();
+    if(S.lsKOStarted)S.lsKOBracket.forEach(round=>round.forEach(m=>{if(m.t1&&m.t2&&!m.winner){m.s1=rnd(0,3);m.s2=rnd(0,3);if(m.s1===m.s2)m.s1++;m.winner=m.s1>m.s2?m.t1:m.t2;koAdv(S.lsKOBracket,m);}}));
+  }
+  save();renderPlay();updateStats();toast('⚡ Demo natijalar to\'ldirildi!');
+}
+
+// ================================================================ BRACKET PAGE
+function renderBracketPage(){
+  const el=document.getElementById('bracketContent');
+  if(!S.tournament?.started){el.innerHTML='<div class="card"><div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">Avval boshlang</div></div></div>';return;}
+  const f=S.tournament.format;
+  let html='';
+  if(f==='SE'&&S.seBracket.length){
+    html=`<div class="card" style="padding:14px 18px;margin-bottom:16px;"><div class="card-title" style="margin-bottom:4px;">${S.tournament.name}</div><div class="scroll-hint">↔ Yon aylantirish</div></div>
+    <div class="card" style="padding:0;overflow:hidden;"><div style="overflow-x:auto;padding:20px;">${seBracketHtml()}</div></div>`;
+  } else if(f==='RR'&&S.rrMatches.length){
+    html=`<div class="card"><div class="card-title">Round Robin Jadvali</div><div style="overflow-x:auto;">${rrTableHtml(rrStandings(S.teams,S.rrMatches))}</div></div>`;
+  } else if(f==='GK'&&S.gkGroups.length){
+    html=gkBracketHtml();
+  } else if(f==='LS'&&S.lsMatches.length){
+    html=`<div class="card"><div class="card-title">Liga Jadvali</div><div style="overflow-x:auto;">${rrTableHtml(rrStandings(S.teams,S.lsMatches),S.tournament.lsAdv||8,true)}</div></div>`;
+    if(S.lsKOStarted&&S.lsKOBracket.length) html+=`<div class="card" style="padding:0;overflow:hidden;"><div style="padding:14px 18px;border-bottom:1px solid var(--border);"><div class="card-title" style="margin-bottom:0;">Knockout</div></div><div style="overflow-x:auto;padding:20px;">${koBracketHtml(S.lsKOBracket)}</div></div>`;
+  } else {
+    html='<div class="card"><div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">O\'yinlarni boshlang</div></div></div>';
+  }
+  if(S.tournament.champion) html+=`<div class="card" style="padding:0;">${champHtml(S.tournament.champion)}</div>`;
+  el.innerHTML=html;
+}
+
+function seBracketHtml(){
+  const b=S.seBracket,total=b.length,maxM=Math.max(...b.map(r=>r.length));
+  let html='<div class="bracket">';
+  b.forEach((round,ri)=>{
+    html+=`<div class="round"><div class="round-title">${seRoundName(ri,total)}</div><div class="matches-col">`;
+    round.forEach(m=>{
+      const sp=maxM/round.length,mg=(sp*90/2)-45;
+      html+=`<div class="match-wrapper" style="margin:${mg}px 0;">
+        <div class="match" onclick="openScore('SE','${m.id}')">
+          <div class="match-header">MATCH ${m.index+1}</div>
+          ${matchTeamRow(m.t1,m.s1,m.winner?.id===m.t1?.id&&m.winner,m.winner&&m.winner.id!==m.t1?.id)}
+          ${matchTeamRow(m.t2,m.s2,m.winner?.id===m.t2?.id&&m.winner,m.winner&&m.winner.id!==m.t2?.id)}
+        </div>
+        ${ri<total-1?'<div style="width:26px;height:2px;background:linear-gradient(90deg,var(--accent3),transparent);"></div>':''}
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  return html+'</div>';
+}
+function matchTeamRow(team,score,isWinner,isLoser){
+  return `<div class="match-team ${isWinner?'winner':isLoser?'loser':''}">
+    ${team?`<div class="match-team-av">${team.logo?`<img src="${team.logo}">`:(()=>{const l=(team.tag||team.name.slice(0,2)).slice(0,2).toUpperCase();const cols=['#7b2fff','#ff2d6b','#00796b','#1565c0','#6a1b9a','#c47800'];const ci=(team.name.charCodeAt(0)||0)%cols.length;return `<div style="width:22px;height:22px;border-radius:5px;background:${cols[ci]};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;color:#fff;">${l}</div>`;})()}</div>`:''}
+    <span class="match-team-name">${team?team.name:'<span style="color:var(--text2);font-style:italic">BYE</span>'}</span>
+    <span class="match-score">${score!==null?score:'—'}</span>
+  </div>`;
+}
+function koBracketHtml(bracket){
+  const total=bracket.length,maxM=Math.max(...bracket.map(r=>r.length));
+  let html='<div class="bracket">';
+  bracket.forEach((round,ri)=>{
+    html+=`<div class="round"><div class="round-title">${seRoundName(ri,total)}</div><div class="matches-col">`;
+    round.forEach(m=>{
+      const sp=maxM/round.length,mg=(sp*90/2)-45;
+      html+=`<div class="match-wrapper" style="margin:${mg}px 0;">
+        <div class="match">
+          <div class="match-header">MATCH ${m.index+1}</div>
+          ${matchTeamRow(m.t1,m.s1,m.winner?.id===m.t1?.id&&m.winner,m.winner&&m.winner.id!==m.t1?.id)}
+          ${matchTeamRow(m.t2,m.s2,m.winner?.id===m.t2?.id&&m.winner,m.winner&&m.winner.id!==m.t2?.id)}
+        </div>
+        ${ri<total-1?'<div style="width:26px;height:2px;background:linear-gradient(90deg,var(--accent3),transparent);"></div>':''}
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  return html+'</div>';
+}
+function gkBracketHtml(){
+  const adv=S.tournament.gkAdv||2;
+  let html=`<div class="card"><div class="card-title">Guruhlar</div><div class="groups-grid">`;
+  S.gkGroups.forEach(g=>{
+    const st=rrStandings(g.teams,g.matches);
+    html+=`<div class="group-card"><div class="group-header"><span class="group-name">${g.name}</span></div>${rrTableHtml(st,adv)}</div>`;
+  });
+  html+=`</div></div>`;
+  if(S.gkKOStarted&&S.gkKOBracket.length){
+    html+=`<div class="card" style="padding:0;overflow:hidden;"><div style="padding:14px 18px;border-bottom:1px solid var(--border);"><div class="card-title" style="margin-bottom:0;">Knockout Bracketi</div></div><div style="overflow-x:auto;padding:20px;">${koBracketHtml(S.gkKOBracket)}</div></div>`;
+  }
+  return html;
+}
+
+// ================================================================ EXPORT (4 per poster)
+function renderExport(){
+  const el=document.getElementById('exportList');
+  if(!S.tournament?.started){el.innerHTML='<div class="card"><div class="empty-state"><div class="empty-icon">📸</div><div class="empty-text">Avval turnirni boshlang</div></div></div>';return;}
+  el.innerHTML='';
+  const f=S.tournament.format;
+  if(f==='SE') buildExportSE(el);
+  else if(f==='RR') buildExportRR(el);
+  else if(f==='GK') buildExportGK(el);
+  else if(f==='LS') buildExportLS(el);
+}
+
+const MATCHES_PER_POSTER = 4;
+
+function chunkArray(arr,n){const res=[];for(let i=0;i<arr.length;i+=n)res.push(arr.slice(i,i+n));return res;}
+
+// Generates poster HTML with up to 4 matches in 2x2 grid
+function posterHtml(posterId, title, matches2col){
+  const tLogo=S.tournamentLogo?`<img src="${S.tournamentLogo}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;margin-right:10px;">`:
+    `<span style="font-size:28px;margin-right:8px;">${gameIcon(S.tournament.game)}</span>`;
+  return `
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between;">
+      <span>🎨 ${title}</span>
+      <button class="btn btn-gold btn-sm" onclick="exportPoster('${posterId}','${title}')">⬇️ PNG Yuklab Olish</button>
+    </div>
+    <div id="poster_${posterId}" style="
+      background:linear-gradient(135deg,#04060f 0%,#0b1020 50%,#070b18 100%);
+      border-radius:12px;padding:24px;position:relative;overflow:hidden;
+    ">
+      <!-- BG decorations -->
+      <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;">
+        <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,240,255,.1) 0%,transparent 70%);"></div>
+        <div style="position:absolute;bottom:-60px;left:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(123,47,255,.13) 0%,transparent 70%);"></div>
+        <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,240,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.03) 1px,transparent 1px);background-size:28px 28px;"></div>
+        <div style="position:absolute;top:8px;left:8px;width:20px;height:20px;border-top:2px solid rgba(0,240,255,.5);border-left:2px solid rgba(0,240,255,.5);"></div>
+        <div style="position:absolute;top:8px;right:8px;width:20px;height:20px;border-top:2px solid rgba(0,240,255,.5);border-right:2px solid rgba(0,240,255,.5);"></div>
+        <div style="position:absolute;bottom:8px;left:8px;width:20px;height:20px;border-bottom:2px solid rgba(0,240,255,.5);border-left:2px solid rgba(0,240,255,.5);"></div>
+        <div style="position:absolute;bottom:8px;right:8px;width:20px;height:20px;border-bottom:2px solid rgba(0,240,255,.5);border-right:2px solid rgba(0,240,255,.5);"></div>
+      </div>
+      <!-- Header -->
+      <div style="display:flex;align-items:center;justify-content:center;margin-bottom:16px;position:relative;">
+        ${tLogo}
+        <div>
+          <div style="font-family:'Orbitron',monospace;font-size:18px;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,#fff,#00f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${S.tournament.name}</div>
+          <div style="font-size:10px;letter-spacing:3px;color:#5a7090;font-family:'Rajdhani',sans-serif;margin-top:2px;">${S.tournament.game} · ${title}</div>
+        </div>
+      </div>
+      <div style="height:2px;background:linear-gradient(90deg,transparent,#00f0ff,#7b2fff,transparent);margin-bottom:16px;position:relative;"></div>
+      <!-- 2x2 matches grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;">
+        ${matches2col.map(m=>posterMatchCard(m)).join('')}
+      </div>
+      <!-- Footer -->
+      <div style="text-align:center;margin-top:16px;padding-top:10px;border-top:1px solid rgba(0,240,255,.08);">
+        <div style="font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:#5a7090;">ARENAX · TURNIR BOSHQARUVI</div>
+        <div style="font-size:9px;color:#5a7090;margin-top:1px;letter-spacing:2px;font-family:'Rajdhani',sans-serif;">${S.tournament.date||''} · ${S.tournament.location}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function posterMatchCard(m){
+  const done=m.winner&&m.winner.id!=='draw';
+  const draw=m.winner?.id==='draw';
+  const t1win=done&&m.winner?.id===m.t1?.id;
+  const t2win=done&&m.winner?.id===m.t2?.id;
+  const t1logo=m.t1?.logo?`<img src="${m.t1.logo}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;flex-shrink:0;">`:`<div style="width:28px;height:28px;border-radius:6px;flex-shrink:0;background:${teamGradient(m.t1)};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;color:#fff;">${(m.t1?.tag||m.t1?.name.slice(0,2)||'?').slice(0,2)}</div>`;
+  const t2logo=m.t2?.logo?`<img src="${m.t2.logo}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;flex-shrink:0;">`:`<div style="width:28px;height:28px;border-radius:6px;flex-shrink:0;background:${teamGradient(m.t2)};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;color:#fff;">${(m.t2?.tag||m.t2?.name.slice(0,2)||'?').slice(0,2)}</div>`;
+  return `<div style="
+    background:rgba(255,255,255,.03);border-radius:10px;padding:10px;
+    border:1px solid ${done?'rgba(0,230,118,.25)':draw?'rgba(255,201,48,.2)':'rgba(0,240,255,.1)'};
+    border-left:3px solid ${done?'#00e676':draw?'#ffc930':'rgba(123,47,255,.5)'};
+  ">
+    <div style="font-size:9px;font-family:'Orbitron',monospace;letter-spacing:2px;color:#5a7090;margin-bottom:7px;">MATCH ${m.index!==undefined?m.index+1:''}</div>
+    <!-- Team 1 -->
+    <div style="display:flex;align-items:center;gap:6px;padding:5px 0;${t1win?'background:rgba(0,230,118,.08);border-radius:6px;padding:5px 6px;':''}"
+    >
+      ${t1logo}
+      <div style="flex:1;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${t1win?'color:#00e676':''}">${m.t1?m.t1.name:'TBD'}</div>
+      <div style="font-family:'Orbitron',monospace;font-size:16px;color:#ffc930;font-weight:700;min-width:20px;text-align:right;">${m.s1!==null?m.s1:'—'}</div>
+    </div>
+    <div style="height:1px;background:rgba(255,255,255,.05);margin:2px 0;"></div>
+    <!-- Team 2 -->
+    <div style="display:flex;align-items:center;gap:6px;padding:5px 0;${t2win?'background:rgba(0,230,118,.08);border-radius:6px;padding:5px 6px;':''}"
+    >
+      ${t2logo}
+      <div style="flex:1;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${t2win?'color:#00e676':''}">${m.t2?m.t2.name:'TBD'}</div>
+      <div style="font-family:'Orbitron',monospace;font-size:16px;color:#ffc930;font-weight:700;min-width:20px;text-align:right;">${m.s2!==null?m.s2:'—'}</div>
+    </div>
+    ${done?`<div style="text-align:center;margin-top:5px;font-size:9px;color:#00e676;font-family:'Orbitron',monospace;letter-spacing:1px;">✓ ${m.winner.name}</div>`:''}
+    ${draw?`<div style="text-align:center;margin-top:5px;font-size:9px;color:#ffc930;font-family:'Orbitron',monospace;letter-spacing:1px;">DURANG</div>`:''}
+  </div>`;
+}
+
+function teamGradient(team){
+  if(!team) return '#333';
+  const colors=['linear-gradient(135deg,#7b2fff,#00f0ff)','linear-gradient(135deg,#ff2d6b,#ff7043)','linear-gradient(135deg,#00796b,#00e676)','linear-gradient(135deg,#1565c0,#42a5f5)','linear-gradient(135deg,#6a1b9a,#ce93d8)','linear-gradient(135deg,#c47800,#ffc930)'];
+  return colors[(team.name.charCodeAt(0)||0)%colors.length];
+}
+
+function buildExportSE(el){
+  S.seBracket.forEach((round,ri)=>{
+    const matches=round.filter(m=>m.t1&&m.t2);
+    if(!matches.length) return;
+    const name=seRoundName(ri,S.seBracket.length);
+    const chunks=chunkArray(matches,MATCHES_PER_POSTER);
+    chunks.forEach((chunk,ci)=>{
+      const id=`se_${ri}_${ci}`;
+      const title=chunks.length>1?`${name} (${ci+1}/${chunks.length})`:name;
+      el.insertAdjacentHTML('beforeend', posterHtml(id,title,chunk));
+    });
+  });
+}
+function buildExportRR(el){
+  // Standings poster (table style)
+  el.insertAdjacentHTML('beforeend', standingsPosterHtml('rr_table','Turnir Jadvali',rrStandings(S.teams,S.rrMatches)));
+  // Match posters by round, 4 per poster
+  const rounds={};S.rrMatches.forEach(m=>{if(!rounds[m.round])rounds[m.round]=[];rounds[m.round].push(m);});
+  Object.entries(rounds).forEach(([rnd,matches])=>{
+    const chunks=chunkArray(matches,MATCHES_PER_POSTER);
+    chunks.forEach((chunk,ci)=>{
+      const id=`rr_r${rnd}_${ci}`;
+      const title=chunks.length>1?`${rnd}-Tur (${ci+1}/${chunks.length})`:`${rnd}-Tur Natijalari`;
+      el.insertAdjacentHTML('beforeend', posterHtml(id,title,chunk));
+    });
+  });
+}
+function buildExportGK(el){
+  S.gkGroups.forEach(g=>{
+    el.insertAdjacentHTML('beforeend', standingsPosterHtml('gk_st_'+g.id, g.name+' Jadvali', rrStandings(g.teams,g.matches), S.tournament.gkAdv||2));
+    const chunks=chunkArray(g.matches,MATCHES_PER_POSTER);
+    chunks.forEach((chunk,ci)=>{
+      el.insertAdjacentHTML('beforeend', posterHtml(`gk_m_${g.id}_${ci}`, `${g.name} O'yinlari ${ci+1}`, chunk));
+    });
+  });
+  if(S.gkKOStarted&&S.gkKOBracket.length){
+    S.gkKOBracket.forEach((round,ri)=>{
+      const matches=round.filter(m=>m.t1&&m.t2);if(!matches.length)return;
+      const name=seRoundName(ri,S.gkKOBracket.length);
+      const chunks=chunkArray(matches,MATCHES_PER_POSTER);
+      chunks.forEach((chunk,ci)=>{el.insertAdjacentHTML('beforeend',posterHtml(`gkko_${ri}_${ci}`,`KO: ${name} ${ci+1}`,chunk));});
+    });
+  }
+}
+function buildExportLS(el){
+  el.insertAdjacentHTML('beforeend', standingsPosterHtml('ls_table','Liga Jadvali',rrStandings(S.teams,S.lsMatches),S.tournament.lsAdv||8));
+  const rounds={};S.lsMatches.forEach(m=>{if(!rounds[m.round])rounds[m.round]=[];rounds[m.round].push(m);});
+  Object.entries(rounds).forEach(([rnd,matches])=>{
+    const chunks=chunkArray(matches,MATCHES_PER_POSTER);
+    chunks.forEach((chunk,ci)=>{
+      el.insertAdjacentHTML('beforeend', posterHtml(`ls_r${rnd}_${ci}`,`${rnd}-Tur ${ci+1}`,chunk));
+    });
+  });
+  if(S.lsKOStarted&&S.lsKOBracket.length){
+    S.lsKOBracket.forEach((round,ri)=>{
+      const matches=round.filter(m=>m.t1&&m.t2);if(!matches.length)return;
+      const name=seRoundName(ri,S.lsKOBracket.length);
+      const chunks=chunkArray(matches,MATCHES_PER_POSTER);
+      chunks.forEach((chunk,ci)=>{el.insertAdjacentHTML('beforeend',posterHtml(`lsko_${ri}_${ci}`,`KO: ${name} ${ci+1}`,chunk));});
+    });
+  }
+}
+
+function standingsPosterHtml(posterId,title,standings,advCount=0){
+  const tLogo=S.tournamentLogo?`<img src="${S.tournamentLogo}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;margin-right:10px;">`:`<span style="font-size:28px;margin-right:8px;">${gameIcon(S.tournament.game)}</span>`;
+  const rows=standings.map((r,i)=>{
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
+    const logoH=r.team.logo?`<img src="${r.team.logo}" style="width:24px;height:24px;border-radius:5px;object-fit:cover;">`:`<div style="width:24px;height:24px;border-radius:5px;background:${teamGradient(r.team)};display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;color:#fff;">${(r.team.tag||r.team.name.slice(0,2)).slice(0,2)}</div>`;
+    return `<tr style="${advCount&&i<advCount?'background:rgba(0,230,118,.05)':''}border-bottom:1px solid rgba(255,255,255,.05);">
+      <td style="padding:7px 8px;font-family:'Orbitron',monospace;font-size:12px;">${medal}</td>
+      <td style="padding:7px 8px;"><div style="display:flex;align-items:center;gap:7px;">${logoH}<span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;">${r.team.name}</span></div></td>
+      <td style="padding:7px 8px;text-align:center;color:#8892b0;font-size:12px;">${r.mp}</td>
+      <td style="padding:7px 8px;text-align:center;color:#00e676;font-size:12px;">${r.w}</td>
+      <td style="padding:7px 8px;text-align:center;color:#ffc930;font-size:12px;">${r.d}</td>
+      <td style="padding:7px 8px;text-align:center;color:#ff2d6b;font-size:12px;">${r.l}</td>
+      <td style="padding:7px 8px;text-align:center;font-family:'Orbitron',monospace;font-size:13px;color:#00f0ff;">${r.pts}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="card">
+    <div class="card-title" style="justify-content:space-between;"><span>🎨 ${title}</span><button class="btn btn-gold btn-sm" onclick="exportPoster('${posterId}','${title}')">⬇️ PNG</button></div>
+    <div id="poster_${posterId}" style="background:linear-gradient(135deg,#04060f 0%,#0b1020 50%,#070b18 100%);border-radius:12px;padding:24px;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;pointer-events:none;">
+        <div style="position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(0,240,255,.08) 0%,transparent 70%);"></div>
+        <div style="position:absolute;bottom:-40px;left:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(123,47,255,.1) 0%,transparent 70%);"></div>
+        <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,240,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.025) 1px,transparent 1px);background-size:28px 28px;"></div>
+        <div style="position:absolute;top:8px;left:8px;width:18px;height:18px;border-top:2px solid rgba(0,240,255,.4);border-left:2px solid rgba(0,240,255,.4);"></div>
+        <div style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-top:2px solid rgba(0,240,255,.4);border-right:2px solid rgba(0,240,255,.4);"></div>
+        <div style="position:absolute;bottom:8px;left:8px;width:18px;height:18px;border-bottom:2px solid rgba(0,240,255,.4);border-left:2px solid rgba(0,240,255,.4);"></div>
+        <div style="position:absolute;bottom:8px;right:8px;width:18px;height:18px;border-bottom:2px solid rgba(0,240,255,.4);border-right:2px solid rgba(0,240,255,.4);"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;">${tLogo}<div>
+        <div style="font-family:'Orbitron',monospace;font-size:17px;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,#fff,#00f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${S.tournament.name}</div>
+        <div style="font-size:9px;letter-spacing:3px;color:#5a7090;font-family:'Rajdhani',sans-serif;margin-top:2px;">${S.tournament.game} · ${title}</div>
+      </div></div>
+      <div style="height:2px;background:linear-gradient(90deg,transparent,#00f0ff,#7b2fff,transparent);margin-bottom:14px;"></div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="background:rgba(0,240,255,.06);">
+          <th style="padding:6px 8px;text-align:left;font-family:'Orbitron',monospace;font-size:8px;color:#00f0ff;">#</th>
+          <th style="padding:6px 8px;text-align:left;font-family:'Orbitron',monospace;font-size:8px;color:#00f0ff;">JAMOA</th>
+          <th style="padding:6px 8px;font-family:'Orbitron',monospace;font-size:8px;color:#00f0ff;">O'</th>
+          <th style="padding:6px 8px;font-family:'Orbitron',monospace;font-size:8px;color:#00e676;">G</th>
+          <th style="padding:6px 8px;font-family:'Orbitron',monospace;font-size:8px;color:#ffc930;">D</th>
+          <th style="padding:6px 8px;font-family:'Orbitron',monospace;font-size:8px;color:#ff2d6b;">Y</th>
+          <th style="padding:6px 8px;font-family:'Orbitron',monospace;font-size:8px;color:#00f0ff;">BALL</th>
+        </tr>${rows}
+      </table>
+      <div style="text-align:center;margin-top:12px;padding-top:8px;border-top:1px solid rgba(0,240,255,.06);">
+        <div style="font-family:'Orbitron',monospace;font-size:7px;letter-spacing:4px;color:#5a7090;">ARENAX · TURNIR BOSHQARUVI</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ================================================================ EXPORT ENGINE (with effects)
+async function exportPoster(id, title){
+  const el=document.getElementById('poster_'+id);
+  if(!el){toast('⚠️ Element topilmadi');return;}
+  toast('⏳ Yuqori sifatli poster tayyorlanmoqda...');
+  try{
+    // Step 1: render at 3x scale for crisp output
+    const canvas=await html2canvas(el,{
+      backgroundColor:'#04060f',
+      scale:3,
+      useCORS:true,
+      logging:false,
+      allowTaint:true,
+      imageTimeout:0,
+      removeContainer:true,
+    });
+
+    // Step 2: Create output canvas with extra padding for effects
+    const PAD=24;
+    const out=document.createElement('canvas');
+    out.width=canvas.width+PAD*2;
+    out.height=canvas.height+PAD*2;
+    const ctx=out.getContext('2d');
+
+    // 2a. Deep space background
+    const bgGrad=ctx.createLinearGradient(0,0,out.width,out.height);
+    bgGrad.addColorStop(0,'#04060f');
+    bgGrad.addColorStop(0.5,'#070b18');
+    bgGrad.addColorStop(1,'#04060f');
+    ctx.fillStyle=bgGrad;
+    ctx.fillRect(0,0,out.width,out.height);
+
+    // 2b. Subtle radial glow top-left (purple)
+    const gl1=ctx.createRadialGradient(PAD,PAD,0,PAD,PAD,out.width*0.6);
+    gl1.addColorStop(0,'rgba(123,47,255,0.12)');
+    gl1.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gl1; ctx.fillRect(0,0,out.width,out.height);
+
+    // 2c. Radial glow bottom-right (cyan)
+    const gl2=ctx.createRadialGradient(out.width,out.height,0,out.width,out.height,out.width*0.5);
+    gl2.addColorStop(0,'rgba(0,240,255,0.08)');
+    gl2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gl2; ctx.fillRect(0,0,out.width,out.height);
+
+    // 2d. Draw main content with rounded clip
+    const R=16; // corner radius
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(PAD+R,PAD);
+    ctx.lineTo(PAD+canvas.width-R,PAD);
+    ctx.quadraticCurveTo(PAD+canvas.width,PAD,PAD+canvas.width,PAD+R);
+    ctx.lineTo(PAD+canvas.width,PAD+canvas.height-R);
+    ctx.quadraticCurveTo(PAD+canvas.width,PAD+canvas.height,PAD+canvas.width-R,PAD+canvas.height);
+    ctx.lineTo(PAD+R,PAD+canvas.height);
+    ctx.quadraticCurveTo(PAD,PAD+canvas.height,PAD,PAD+canvas.height-R);
+    ctx.lineTo(PAD,PAD+R);
+    ctx.quadraticCurveTo(PAD,PAD,PAD+R,PAD);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(canvas,PAD,PAD);
+    ctx.restore();
+
+    // Step 3: Scan lines (subtle)
+    for(let y=PAD;y<out.height-PAD;y+=3){
+      ctx.fillStyle='rgba(0,0,0,0.06)';
+      ctx.fillRect(PAD,y,canvas.width,1);
+    }
+
+    // Step 4: Noise grain (fine)
+    const imgD=ctx.getImageData(0,0,out.width,out.height);
+    const dat=imgD.data;
+    for(let i=0;i<dat.length;i+=4){
+      const n=(Math.random()-.5)*10;
+      dat[i]=Math.min(255,Math.max(0,dat[i]+n));
+      dat[i+1]=Math.min(255,Math.max(0,dat[i+1]+n));
+      dat[i+2]=Math.min(255,Math.max(0,dat[i+2]+n));
+    }
+    ctx.putImageData(imgD,0,0);
+
+    // Step 5: Chromatic aberration on left/right edges (subtle)
+    const edgeW=Math.floor(canvas.width*0.04);
+    const edgeD=ctx.getImageData(PAD,PAD,edgeW,canvas.height);
+    const ed=edgeD.data;
+    for(let i=0;i<ed.length;i+=4){
+      const shift=2;
+      const srcIdx=Math.min(i+shift*4,ed.length-4);
+      ed[i]=edgeD.data[srcIdx];       // R channel shift right
+      ed[i+2]=edgeD.data[Math.max(i-shift*4,0)+2]; // B shift left
+    }
+    ctx.putImageData(edgeD,PAD,PAD);
+
+    // Step 6: Vignette
+    const vig=ctx.createRadialGradient(out.width/2,out.height/2,out.height*0.2,out.width/2,out.height/2,out.height*0.85);
+    vig.addColorStop(0,'rgba(0,0,0,0)');
+    vig.addColorStop(1,'rgba(0,0,0,0.48)');
+    ctx.fillStyle=vig; ctx.fillRect(0,0,out.width,out.height);
+
+    // Step 7: Tri-color neon border (rounded rect)
+    ctx.save();
+    const bord=ctx.createLinearGradient(0,0,out.width,0);
+    bord.addColorStop(0,'rgba(0,240,255,0.1)');
+    bord.addColorStop(0.2,'rgba(0,240,255,0.9)');
+    bord.addColorStop(0.5,'rgba(123,47,255,1)');
+    bord.addColorStop(0.8,'rgba(255,45,107,0.9)');
+    bord.addColorStop(1,'rgba(0,240,255,0.1)');
+    ctx.strokeStyle=bord;
+    ctx.lineWidth=3;
+    ctx.shadowColor='rgba(0,240,255,0.6)';
+    ctx.shadowBlur=12;
+    const bx=PAD/2,by=PAD/2,bw=out.width-PAD,bh=out.height-PAD,br=20;
+    ctx.beginPath();
+    ctx.moveTo(bx+br,by);ctx.lineTo(bx+bw-br,by);
+    ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+br);
+    ctx.lineTo(bx+bw,by+bh-br);
+    ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-br,by+bh);
+    ctx.lineTo(bx+br,by+bh);
+    ctx.quadraticCurveTo(bx,by+bh,bx,by+bh-br);
+    ctx.lineTo(bx,by+br);
+    ctx.quadraticCurveTo(bx,by,bx+br,by);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Step 8: Corner accent marks
+    const cm=[[PAD,PAD],[out.width-PAD,PAD],[PAD,out.height-PAD],[out.width-PAD,out.height-PAD]];
+    const cs=18;
+    ctx.strokeStyle='rgba(0,240,255,0.7)';
+    ctx.lineWidth=2;
+    ctx.shadowColor='rgba(0,240,255,0.8)';
+    ctx.shadowBlur=8;
+    cm.forEach(([cx,cy],i)=>{
+      const sx=i%2===0?1:-1,sy=i<2?1:-1;
+      ctx.beginPath();ctx.moveTo(cx,cy+sy*cs);ctx.lineTo(cx,cy);ctx.lineTo(cx+sx*cs,cy);ctx.stroke();
+    });
+
+    // Step 9: Bottom glow strip
+    const botG=ctx.createLinearGradient(0,out.height-PAD,0,out.height);
+    botG.addColorStop(0,'rgba(0,240,255,0)');
+    botG.addColorStop(1,'rgba(0,240,255,0.25)');
+    ctx.fillStyle=botG; ctx.fillRect(0,out.height-PAD,out.width,PAD);
+
+    // Export as high quality PNG
+    const link=document.createElement('a');
+    link.download=(S.tournament.name+'_'+title).replace(/[^a-zA-Z0-9_.\- ]/g,'_')+'.png';
+    link.href=out.toDataURL('image/png');
+    link.click();
+    toast('✅ Poster yuklandi! ('+Math.round(out.width/3)+'×'+Math.round(out.height/3)+' → 3x yuqori sifat)');
+  }catch(e){toast('⚠️ Xatolik: '+e.message);console.error(e);}
+}
+
+async function exportAll(){
+  if(!S.tournament?.started){toast('⚠️ Turnir yo\'q');return;}
+  const posters=document.querySelectorAll('[id^="poster_"]');
+  if(!posters.length){toast('⚠️ Avval eksport sahifasini oching');return;}
+  toast(`⏳ ${posters.length} ta poster yuklanmoqda...`);
+  for(const p of posters){
+    const id=p.id.replace('poster_','');
+    await exportPoster(id,'Poster_'+id);
+    await new Promise(r=>setTimeout(r,600));
+  }
+  toast('✅ Hammasi yuklandi!');
+}
+
+async function exportFullView(){
+  const f=S.tournament?.format;
+  const targetEl=document.getElementById('bracketContent')||document.getElementById('page-play');
+  if(!targetEl){toast('⚠️ Topilmadi');return;}
+  toast('⏳ To\'liq ko\'rinish eksport...');
+  try{
+    const canvas=await html2canvas(targetEl,{backgroundColor:'#04060f',scale:2,useCORS:true,logging:false});
+    const link=document.createElement('a');
+    link.download=`${S.tournament?.name||'turnir'}_full.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    toast('✅ Yuklandi!');
+  }catch(e){toast('⚠️ '+e.message);}
+}
+
+// ================================================================ HOME
+function renderHome(){
+  const empty=document.getElementById('homeEmpty');
+  const info=document.getElementById('homeInfo');
+  const champ=document.getElementById('homeChamp');
+  if(!S.tournament){empty.style.display='block';info.style.display='none';champ.style.display='none';return;}
+  empty.style.display='none';info.style.display='block';
+  const fmtMap={SE:'Single Elimination',RR:'Round Robin',GK:'Guruh+Knockout',LS:'League+Knockout'};
+  document.getElementById('homeInfoBody').innerHTML=`<div class="fg-grid">
+    ${ir('🎮 O\'YIN',gameIcon(S.tournament.game)+' '+S.tournament.game)}
+    ${ir('⚙️ FORMAT',fmtMap[S.tournament.format]||S.tournament.format)}
+    ${ir('📅 SANA',S.tournament.date||'—')}
+    ${ir('💰 SOVRIN',S.tournament.prize)}
+    ${ir('👥 JAMOALAR',S.teams.length+' ta')}
+    ${ir('📍 JOY',S.tournament.location)}
+  </div>`;
+  if(S.tournament.champion){
+    champ.style.display='block';
+    document.getElementById('homeChampName').textContent=S.tournament.champion;
+    document.getElementById('homeChampGame').textContent=S.tournament.game;
+  } else champ.style.display='none';
+}
+
+// ================================================================ SHARE
+function openShareModal(){
+  if(!S.tournament){toast('⚠️ Turnir yo\'q');return;}
+  // Encode current tournament state as URL hash
+  const data={
+    n:S.tournament.name,
+    g:S.tournament.game,
+    f:S.tournament.format,
+    d:S.tournament.date,
+    t:S.teams.map(t=>t.name),
+    c:S.tournament.champion||null,
+  };
+  const encoded=btoa(encodeURIComponent(JSON.stringify(data)));
+  const url=`${location.href.split('#')[0]}#t=${encoded}`;
+
+  if(_modal) _modal.remove();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  ov.innerHTML=`<div class="modal-box">
+    <button onclick="this.closest('.modal-overlay').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">✕</button>
+    <div style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:16px;">🔗 TURNIRNI ULASHISH</div>
+    <div style="margin-bottom:8px;font-size:13px;color:var(--text2);font-family:'Rajdhani',sans-serif;letter-spacing:1px;">Quyidagi linkni ko'chiring va do'stlaringizga yuboring:</div>
+    <div class="share-url" id="shareUrlText">${url}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="copyShareUrl()">📋 Nusxa Olish</button>
+      <button class="btn btn-outline btn-sm" onclick="shareViaNavigator('${url}')">↗️ Ulashish</button>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--text2);font-family:'Rajdhani',sans-serif;">
+      ℹ️ Bu link turnir nomi, formati, jamoalar ro'yxati va chempionni ko'rsatadi (o'yin natijalari kiritilmaydi).
+    </div>
+  </div>`;
+  document.body.appendChild(ov);_modal=ov;
+  ov.addEventListener('click',e=>{if(e.target===ov) ov.remove();});
+}
+function copyShareUrl(){
+  const el=document.getElementById('shareUrlText');
+  if(!el) return;
+  navigator.clipboard?.writeText(el.textContent).then(()=>toast('✅ Link nusxa olindi!')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=el.textContent;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('✅ Nusxa olindi!');
+  });
+}
+function shareViaNavigator(url){
+  if(navigator.share){navigator.share({title:S.tournament?.name||'ARENAX Turniri',url}).catch(()=>{});}
+  else {copyShareUrl();}
+}
+
+// Load shared tournament from URL hash
+function loadFromHash(){
+  const hash=location.hash;
+  if(!hash.startsWith('#t=')) return;
+  try{
+    const data=JSON.parse(decodeURIComponent(atob(hash.slice(3))));
+    if(data.n&&data.g){
+      const info=document.createElement('div');
+      info.style.cssText='position:fixed;inset:0;background:rgba(4,6,15,.95);display:flex;align-items:center;justify-content:center;z-index:600;backdrop-filter:blur(12px);';
+      info.innerHTML=`<div style="background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:28px;max-width:380px;width:96vw;">
+        <div style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:16px;">🔗 ULASHILGAN TURNIR</div>
+        <div style="font-family:'Orbitron',monospace;font-size:20px;font-weight:700;margin-bottom:6px;">${data.n}</div>
+        <div style="color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:14px;letter-spacing:1px;margin-bottom:4px;">${gameIcon(data.g)} ${data.g}</div>
+        <div style="color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:13px;margin-bottom:4px;">📅 ${data.d||'—'}</div>
+        <div style="color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:13px;margin-bottom:10px;">👥 ${data.t?.length||0} ta jamoa</div>
+        ${data.c?`<div style="background:rgba(255,201,48,.1);border:1px solid rgba(255,201,48,.3);border-radius:8px;padding:10px;text-align:center;margin-bottom:14px;">🏆 Chempion: <strong style="color:var(--gold);">${data.c}</strong></div>`:''}
+        <div style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--text2);">Jamoalar: ${data.t?.join(', ')||'—'}</div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:16px;" onclick="this.closest('div[style*=fixed]').remove()">Yopish</button>
+      </div>`;
+      document.body.appendChild(info);
+    }
+  }catch(e){}
+}
+
+// ================================================================ HISTORY
+function renderHistory(){
+  const el=document.getElementById('historyList');
+  if(!history_list.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">Hali yakunlangan turnir yo\'q</div></div>';return;}
+  const fmtMap={SE:'SE',RR:'RR',GK:'Guruh+KO',LS:'Liga+KO'};
+  el.innerHTML=history_list.map((h,i)=>`
+    <div class="history-item" onclick="showHistoryDetail(${i})">
+      <div class="history-icon">${h.logo?`<img src="${h.logo}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;">`:gameIcon(h.game)||'🎮'}</div>
+      <div class="history-info">
+        <div class="history-name">${h.name}</div>
+        <div class="history-meta">${h.game} · ${fmtMap[h.format]||h.format} · ${h.teams} jamoa · ${h.date||h.archivedAt}</div>
+        ${h.champion&&h.champion!=='—'?`<div style="color:var(--gold);font-size:12px;font-family:'Rajdhani',sans-serif;margin-top:2px;">🏆 ${h.champion}</div>`:''}
+      </div>
+      <div style="color:var(--text2);font-size:20px;">›</div>
+    </div>`).join('');
+}
+
+function showHistoryDetail(i){
+  const h=history_list[i];
+  if(!h) return;
+  if(_modal) _modal.remove();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  const fmtMap={SE:'Single Elimination',RR:'Round Robin',GK:'Guruh+Knockout',LS:'Liga+Knockout'};
+  ov.innerHTML=`<div class="modal-box">
+    <button onclick="this.closest('.modal-overlay').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">✕</button>
+    <div style="text-align:center;margin-bottom:16px;">
+      ${h.logo?`<img src="${h.logo}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 10px;">`:`<div style="font-size:44px;margin-bottom:8px;">${gameIcon(h.game)||'🎮'}</div>`}
+      <div style="font-family:'Orbitron',monospace;font-size:18px;font-weight:700;">${h.name}</div>
+      <div style="color:var(--text2);font-size:12px;margin-top:4px;font-family:'Rajdhani',sans-serif;">${h.archivedAt}</div>
+    </div>
+    <div class="fg-grid">
+      ${ir('🎮 O\'YIN',h.game)} ${ir('⚙️ FORMAT',fmtMap[h.format]||h.format)}
+      ${ir('👥 JAMOALAR',h.teams+' ta')} ${ir('📅 SANA',h.date||'—')}
+    </div>
+    ${h.champion&&h.champion!=='—'?`<div style="background:rgba(255,201,48,.1);border:2px solid rgba(255,201,48,.3);border-radius:10px;padding:14px;text-align:center;margin-top:14px;">🏆 Chempion: <strong style="font-family:'Orbitron',monospace;color:var(--gold);font-size:16px;">${h.champion}</strong></div>`:''}
+    <div class="divider"></div>
+    <button class="btn btn-danger btn-sm" onclick="deleteHistoryItem(${i})">🗑 O'chirish</button>
+  </div>`;
+  document.body.appendChild(ov);_modal=ov;
+  ov.addEventListener('click',e=>{if(e.target===ov) ov.remove();});
+}
+function deleteHistoryItem(i){
+  history_list.splice(i,1);saveHistory();
+  if(_modal){_modal.remove();_modal=null;}
+  renderHistory();toast('O\'chirildi');
+}
+function clearHistory(){
+  if(!confirm('Barcha turnir tarixini o\'chirish?')) return;
+  history_list=[];saveHistory();renderHistory();toast('Tarix tozalandi');
+}
+
+// ================================================================ STATS & HOME
+function updateStats(){
+  document.getElementById('sTeams').textContent=S.teams.length;
+  let total=0,done=0,rnds=0;
+  const f=S.tournament?.format;
+  if(f==='SE'&&S.seBracket.length){S.seBracket.forEach(r=>r.forEach(m=>{if(m.t1&&m.t2){total++;if(m.winner)done++;}}));rnds=S.seBracket.length;}
+  else if(f==='RR'){S.rrMatches.forEach(m=>{total++;if(m.winner)done++;});rnds=S.tournament.rrRounds||1;}
+  else if(f==='GK'){S.gkGroups.forEach(g=>g.matches.forEach(m=>{total++;if(m.winner)done++;}));S.gkKOBracket.forEach(r=>r.forEach(m=>{if(m.t1&&m.t2){total++;if(m.winner)done++;}}));rnds=S.gkGroups.length;}
+  else if(f==='LS'){S.lsMatches.forEach(m=>{total++;if(m.winner)done++;});S.lsKOBracket.forEach(r=>r.forEach(m=>{if(m.t1&&m.t2){total++;if(m.winner)done++;}}));rnds=8;}
+  document.getElementById('sMatches').textContent=total;
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sRounds').textContent=rnds;
+}
+
+// ================================================================ HELPERS
+function seRoundName(i,total){const fe=total-1-i;if(fe===0)return '🏆 FINAL';if(fe===1)return '🥈 YARIM FINAL';if(fe===2)return '🥉 CHORAK FINAL';return `DAVRA ${i+1}`;}
+function nextPow2(n){let p=1;while(p<n)p*=2;return p;}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  if(toastT) clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+
+// ================================================================ PWA SERVICE WORKER
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // Only register SW on real hosting (not preview/localhost without sw.js)
+    const isRealHost = location.hostname !== 'localhost' && 
+                       !location.hostname.includes('claudeusercontent') &&
+                       !location.hostname.includes('127.0.0.1');
+    if (isRealHost) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('✅ SW registered:', reg.scope))
+        .catch(err => console.warn('SW not available:', err.message));
+    } else {
+      console.log('ℹ️ SW skipped (preview mode) — GitHub Pages da to\'liq ishlaydi');
+    }
+  });
+}
+
+// PWA install prompt
+let _pwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _pwaPrompt = e;
+  document.getElementById('pwaInstallBtn')?.style.setProperty('display', 'inline-flex');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwaInstallBtn')?.style.setProperty('display', 'none');
+  toast('✅ ARENAX o\'rnatildi!');
+});
+
+function installPWA() {
+  if (_pwaPrompt) {
+    _pwaPrompt.prompt();
+    _pwaPrompt.userChoice.then(r => {
+      if (r.outcome === 'accepted') toast('✅ O\'rnatilmoqda...');
+      _pwaPrompt = null;
+    });
+  } else {
+    toast('ℹ️ Brauzer menyusidan "Bosh ekranga qo\'shish" ni tanlang');
+  }
+}
+
+// ================================================================ TURNIR NUSXALASH
+function cloneTournament() {
+  if (!S.tournament) { toast('⚠️ Nusxa olish uchun avval turnir yarating'); return; }
+  if (_modal) _modal.remove();
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay';
+  const fmtMap = {SE:'Single Elimination',RR:'Round Robin',GK:'Guruh+Knockout',LS:'League+Knockout'};
+  ov.innerHTML = `<div class="modal-box">
+    <button onclick="this.closest('.modal-overlay').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">✕</button>
+    <div style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:16px;">📋 TURNIRNI NUSXALASH</div>
+    <div style="background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:16px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--text2);letter-spacing:1px;margin-bottom:6px;">NUSXA OLINADIGAN TURNIR</div>
+      <div style="font-family:'Orbitron',monospace;font-size:15px;font-weight:700;">${S.tournament.name}</div>
+      <div style="font-size:13px;color:var(--text2);font-family:'Rajdhani',sans-serif;margin-top:3px;">${fmtMap[S.tournament.format]} · ${S.teams.length} ta jamoa</div>
+    </div>
+    <div class="fg">
+      <label>Yangi Turnir Nomi</label>
+      <input id="cloneName" value="${S.tournament.name} (Nusxa)" placeholder="Yangi nom">
+    </div>
+    <div class="fg" style="margin-top:10px;">
+      <label>Yangi Sana</label>
+      <input type="date" id="cloneDate">
+    </div>
+    <div style="margin-top:12px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;color:var(--text);">
+        <input type="checkbox" id="cloneTeams" checked style="width:16px;height:16px;accent-color:var(--accent);">
+        Jamoalarni ham nusxalash (${S.teams.length} ta)
+      </label>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doClone()">📋 Nusxa Olish</button>
+  </div>`;
+  document.body.appendChild(ov); _modal = ov;
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+}
+
+function doClone() {
+  const newName = document.getElementById('cloneName')?.value.trim() || S.tournament.name + ' 2';
+  const newDate = document.getElementById('cloneDate')?.value || '';
+  const copyTeams = document.getElementById('cloneTeams')?.checked;
+
+  // Archive current first
+  archiveCurrentTournament();
+
+  // Clone tournament config
+  const cloned = {
+    ...S.tournament,
+    name: newName,
+    date: newDate,
+    started: false,
+    champion: null,
+    createdAt: Date.now(),
+  };
+
+  // Reset everything
+  S.tournament = cloned;
+  S.seBracket = []; S.rrMatches = []; S.gkGroups = []; S.gkKOBracket = [];
+  S.lsMatches = []; S.lsKOBracket = []; S.gkKOStarted = false; S.lsKOStarted = false;
+  S.scheduleNotes = {};
+  if (!copyTeams) S.teams = [];
+
+  if (_modal) { _modal.remove(); _modal = null; }
+  save();
+  toast('✅ ' + newName + ' nusxalandi!');
+  refresh('home');
+  updateHeaderLogo();
+}
+
+// ================================================================ BOOT
+refresh('home');
+loadFromHash();
+</script>
+</body>
+</html>
